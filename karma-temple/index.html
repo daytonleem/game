@@ -867,8 +867,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
   function furry(parent,x,y,z,sx,sy,sz,len,mat){const base=mesh(unitS,mat||fur,x,y,z,parent);base.scale.set(sx,sy,sz);
     for(let i=0;i<SHELLS;i++){const f=(i+1)/SHELLS*len,m=mesh(unitS,shellM[i],x,y,z,parent,false,false);m.scale.set(sx+f,sy+f*.9,sz+f);}return base;}
   furry(dogB,0,.3,-.02,.18,.16,.24,.05);furry(dogB,0,.4,.13,.21,.2,.16,.065);furry(dogB,0,.5,.2,.17,.12,.12,.06);
-  const dEyes=[];const dHead=grp(0,.56,.25,dogB);
-  {furry(dHead,0,0,0,.135,.13,.13,.03);[-1,1].forEach(sd=>{furry(dHead,sd*.085,-.045,.03,.075,.07,.07,.04);
+  const dEyes=[],dCheeks=[];const dHead=grp(0,.56,.25,dogB);
+  {furry(dHead,0,0,0,.135,.13,.13,.03);[-1,1].forEach(sd=>{const cg=grp(sd*.07,-.045,.03,dHead);cg.scale.set(.62,.75,.7);dCheeks.push(cg);furry(cg,0,0,0,.075,.07,.07,.04);
       const ear=mesh(new THREE.ConeGeometry(.03,.06,10),fur,sd*.068,.128,-.045,dHead);ear.rotation.set(-.45,0,-sd*.38);mesh(new THREE.ConeGeometry(.016,.035,8),std({color:0xf0c8c8,roughness:.8}),sd*.066,.125,-.034,dHead,false).rotation.set(-.45,0,-sd*.38);
       const eye=mesh(new THREE.SphereGeometry(.018,16,12),std({color:0x0a0706,roughness:.08,metalness:.1}),sd*.05,.032,.14,dHead,false);dEyes.push(eye);
       const hl=mesh(new THREE.SphereGeometry(.0055,8,6),std({color:0xffffff,emissive:0xffffff,emissiveIntensity:.6}),sd*.05+.006,.04,.158,dHead,false);dEyes.push(hl);});
@@ -1110,7 +1110,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   function enterClose(then){if(CU||PL)return;fade.classList.add('on');
     setTimeout(()=>{CU={ph:'idle',t:0};D.state='close';D.path=[];D.face=Math.atan2(P.z-D.z,P.x-D.x);D.ry=Math.PI/2-D.face;player.visible=false;$('#labels').style.visibility='hidden';stage.classList.add('close');
       closeUI(then==='food'?'food':'');if(then==='pet')setTimeout(doPet,450);setTimeout(()=>fade.classList.remove('on'),60);},220);}
-  function resetPose(){thrown.visible=false;handG.visible=false;crumbs.forEach(c=>c.visible=false);dogB.rotation.set(0,0,0);dogB.position.set(0,0,0);dJaw.rotation.x=0;dEyes.forEach(e=>e.scale.y=1);dHead.rotation.set(0,0,0);}
+  function resetPose(){thrown.visible=false;handG.visible=false;crumbs.forEach(c=>c.visible=false);dogB.rotation.set(0,0,0);dogB.position.set(0,0,0);dJaw.rotation.x=0;dEyes.forEach(e=>e.scale.y=1);dCheeks.forEach((c,i)=>{c.scale.set(.62,.75,.7);c.position.x=(i?1:-1)*.07;});dHead.rotation.set(0,0,0);}
   function exitCloseNow(){if(!CU)return;CU=null;dogFill.intensity=0;resetPose();player.visible=true;$('#labels').style.visibility='';stage.classList.remove('close');D.state='greet';D.t=6;}
   function exitClose(){if(!CU)return;fade.classList.add('on');setTimeout(()=>{exitCloseNow();if(petShown)petUI('main');setTimeout(()=>fade.classList.remove('on'),60);},220);}
   function closeUI(mode){petShown=true;petbar.hidden=false;petMsg.className='';
@@ -1147,7 +1147,9 @@ skin:std({color:0xe2b48a,roughness:.65}),
       if(T>2){CU.ph='happy';CU.t=0;hearts3(4);sfx('bark');const nm={carrot:'carrot',cucumber:'cucumber',kabocha:'pumpkin',daikon:'daikon'}[CU.k];CU.msg=`蛋蛋 crunches the ${nm} and licks his lips.`;petMsg.textContent=CU.msg;earnPet('feed',`You fed 蛋蛋 some ${nm}.`);}}
     else if(CU.ph==='happy'){tail=36;hz=Math.sin(t*7)*.28;jaw=.32;if(T>1.1){CU.ph='idle';closeUI('');}}
     dogB.rotation.set(-.32*(1-lift*3),0,roll);dogB.position.set(.3*Math.sin(roll),-.04+.3*(1-Math.cos(roll))*.85,-.04);
-    dTail.rotation.y=Math.sin(t*tail)*.5;dHead.rotation.set(hx,hy,hz);dJaw.rotation.x=jaw;dEyes.forEach(e=>e.scale.y=eyes);
+    dTail.rotation.y=Math.sin(t*tail)*.5;dHead.rotation.set(hx,hy,hz);dJaw.rotation.x=jaw;
+    const chT=CU.ph==='munch'?1:CU.ph==='happy'?.5:0;CU.ch=(CU.ch||0)+(chT-(CU.ch||0))*Math.min(1,dt*(chT>(CU.ch||0)?14:3));const bo=CU.ph==='munch'?Math.sin(T*13)*.12:0;
+    dCheeks.forEach((c,i)=>{const k=CU.ch;c.scale.set(.62+.7*k+bo*k,.75+.45*k+bo*.5*k,.7+.45*k);c.position.x=(i?1:-1)*(.07+.035*k);});dEyes.forEach(e=>e.scale.y=eyes);
     crumbs.forEach(c=>{if(!c.visible)return;c.userData.life-=dt;c.userData.v.y-=6*dt;c.position.addScaledVector(c.userData.v,dt);if(c.position.y<.02){c.position.y=.02;c.userData.v.set(0,0,0);}if(c.userData.life<=0)c.visible=false;});
     hearts.forEach(h=>{if(h.userData.life>0){h.userData.life-=dt;const l=h.userData.life;h.position.set(hw.x+h.userData.ox*.5,hw.y+.2+(1.4-l)*.6,hw.z+h.userData.oz*.5);h.material.opacity=Math.min(1,l*1.5);h.scale.setScalar(.14);}else{h.material.opacity=0;h.scale.setScalar(.3);}});
   }
