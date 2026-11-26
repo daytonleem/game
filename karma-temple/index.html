@@ -236,8 +236,9 @@ function ac(){
 function applySound(){
   const icons=['<svg viewBox="0 0 24 24" fill="none" stroke="#2a2420" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#2a2420"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>','<svg viewBox="0 0 24 24" fill="none" stroke="#2a2420" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#2a2420"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>','<svg viewBox="0 0 24 24" fill="none" stroke="#2a2420" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#2a2420"/><path d="M16 9l5 6M21 9l-5 6"/></svg>'];
   $('#snd').innerHTML=icons[S.sound];$('#snd').setAttribute('aria-label',['Music and sound on','Sound effects only','Muted'][S.sound]);
+  if(AU.el){try{S.sound===2?AU.el.pause():AU.el.play().catch(()=>{});}catch(e){}}
   if(!AU.ctx)return;const t=AU.ctx.currentTime;
-  AU.master.gain.setTargetAtTime(S.sound===2?0:1,t,.1);AU.mus.gain.setTargetAtTime(S.sound===0?.32:0,t,.4);
+  AU.master.gain.setTargetAtTime(S.sound===2?0:1,t,.1);AU.mus.gain.setTargetAtTime(S.sound===0?.5:0,t,.4);
 }
 function impulse(x,sec){const n=x.sampleRate*sec|0,b=x.createBuffer(2,n,x.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2);}return b;}
 function noiseBuf(x,sec){const n=x.sampleRate*sec|0,b=x.createBuffer(1,n,x.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b;}
@@ -281,8 +282,22 @@ function ambience(){
     if(now>AU.drone){osc(73.42,'sine',now,7,.06,AU.mus,2.5);osc(110,'sine',now+.4,6,.03,AU.mus,2.5);AU.drone=now+14+Math.random()*10;}
   },150);
 }
-$('#snd').onclick=()=>{S.sound=(S.sound+1)%3;save();ac();applySound();toast(['Music and sound on','Sound effects only','Sound off'][S.sound],1400,true);};
-addEventListener('pointerdown',()=>{if(S.sound!==2)ac();},{once:true,capture:true});
+$('#snd').onclick=()=>{S.sound=(S.sound+1)%3;save();unlockAudio();applySound();if(S.sound!==2)sfx('good');toast(['Music and sound on','Sound effects only','Sound off'][S.sound],1400,true);};
+function silentWav(){const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i);};
+  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+  let str='';for(let i=0;i<b.length;i++)str+=String.fromCharCode(b[i]);return 'data:audio/wav;base64,'+btoa(str);}
+const UNLOCK_EVENTS=['pointerup','touchend','click','keydown'];
+function unlockAudio(){
+  if(S.sound===2)return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+  if(!AU.el){try{AU.el=new Audio(silentWav());AU.el.loop=true;AU.el.setAttribute('playsinline','');}catch(e){}}
+  try{AU.el&&AU.el.play().catch(()=>{});}catch(e){}
+  const x=ac();if(!x)return;
+  try{const bf=x.createBuffer(1,1,22050),src=x.createBufferSource();src.buffer=bf;src.connect(x.destination);src.start(0);}catch(e){}
+  const done=()=>{if(x.state==='running')UNLOCK_EVENTS.forEach(ev=>removeEventListener(ev,unlockAudio,true));};
+  try{x.resume().then(done,()=>{});}catch(e){}done();
+}
+UNLOCK_EVENTS.forEach(ev=>addEventListener(ev,unlockAudio,true));
 
 /* =========================================================
    Stations, shop items
