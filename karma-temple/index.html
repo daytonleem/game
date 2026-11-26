@@ -739,11 +739,42 @@ skin:std({color:0xe2b48a,roughness:.65}),
   const hallLab=document.createElement('div');hallLab.className='lab';hallLab.style.background='rgba(184,50,42,.92)';hallLab.textContent='大殿 Prayer Hall';hallLab.v=V3(0,3.6,-2.6);$('#labels').appendChild(hallLab);
   const HALLST={id:'hall',name:'Prayer Hall',verb:'Enter the Prayer Hall',p:[1.9,-2.6]};
   const smoke=[];for(let i=0;i<12;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx.smoke,transparent:true,depthWrite:false,opacity:0}));sp.userData.life=i/12*3.2;scene.add(sp);smoke.push(sp);}
-  function komainu(x,z,ry){const g=grp(x,0,z);g.rotation.y=ry;mesh(bx(1,1.1,1.25,2),M.stone,0,.55,0,g);mesh(bx(1.15,.12,1.4,2),M.moss,0,1.16,0,g);
-    mesh(new THREE.SphereGeometry(1,14,10),M.moss,0,1.6,-.1,g).scale.set(.34,.4,.48);mesh(new THREE.SphereGeometry(.36,14,10),M.moss,0,2.0,.12,g).scale.set(1.1,1,.8);mesh(new THREE.SphereGeometry(.27,14,10),M.stone,0,2.08,.34,g);
-    mesh(new THREE.BoxGeometry(.24,.16,.18),M.stone,0,1.98,.58,g);[-.1,.1].forEach(xx=>mesh(new THREE.SphereGeometry(.05,8,6),M.black,xx,2.16,.56,g));
-    [-.18,.18].forEach(xx=>mesh(cyl(.08,.1,.5,8),M.stone,xx,1.45,.3,g));const t=mesh(new THREE.TorusGeometry(.2,.07,8,16,4),M.moss,0,1.85,-.55,g);t.rotation.y=Math.PI/2;circ(x,z,.8);}
-  komainu(-3.3,-6.9,.25);komainu(3.3,-6.9,-.25);
+  /* 石獅 Chinese guardian lions: male with embroidered ball (left), female with cub (right) */
+  function shishi(x,z,ry,male){const g=grp(x,0,z);g.rotation.y=ry;mesh(bx(1,1.1,1.25,2),M.stone,0,.55,0,g);mesh(bx(1.15,.12,1.4,2),M.moss,0,1.16,0,g);
+    mesh(bx(1.08,.05,1.33,1),M.stone,0,.9,0,g);
+    const y0=1.22,S=M.stone,Mo=M.moss,sp=(m,px,py,pz,sx,sy,sz,seg)=>{const k=mesh(new THREE.SphereGeometry(1,seg||14,seg?seg*.7|0:10),m,px,py,pz,g);k.scale.set(sx,sy,sz);return k;};
+    mesh(bx(.86,.1,1.06,1),S,0,y0+.05,0,g);
+    sp(S,0,y0+.32,-.18,.36,.3,.4);                       // haunches
+    [-1,1].forEach(sd=>{sp(S,sd*.27,y0+.24,-.08,.13,.2,.27);sp(S,sd*.28,y0+.1,.12,.1,.07,.13);}); // folded hind legs + paws
+    const ch=sp(S,0,y0+.66,.04,.29,.46,.27);ch.rotation.x=-.18; // upright torso / chest
+    [-1,1].forEach(sd=>{mesh(cyl(.07,.088,.62,10),S,sd*.16,y0+.36,.25,g);sp(S,sd*.16,y0+.08,.3,.1,.075,.13);
+      for(let t=-1;t<=1;t++)sp(S,sd*.16+t*.045,y0+.07,.42,.032,.03,.03,8);});
+    const col=mesh(new THREE.TorusGeometry(.22,.035,8,28),Mo,0,y0+.93,.06,g);col.rotation.x=Math.PI/2-.25;
+    sp(Mo,0,y0+.82,.27,.07,.07,.07);mesh(new THREE.TorusGeometry(.045,.012,6,14),S,0,y0+.89,.27,g);
+    // head
+    const hy=y0+1.2,hz=.13;sp(S,0,hy,hz,.3,.27,.27);
+    {const n=90;for(let i=0;i<n;i++){const yy=1-2*(i+.5)/n,r=Math.sqrt(1-yy*yy),th=i*2.39996,dx=Math.cos(th)*r,dz=Math.sin(th)*r;
+      if(dz>.3||yy<-.55)continue;sp(i%3?S:Mo,dx*.34,hy+yy*.32,hz+dz*.33-.02,.065,.065,.065,8);}}
+    for(let i=0;i<18;i++){const a=(i%6)/5*Math.PI-Math.PI/2,row=i/6|0;sp(i%2?S:Mo,Math.sin(a)*.24,hy-.32-row*.12,hz-.12-Math.cos(a)*.12-row*.05,.07,.07,.07,8);} // mane down the nape
+    // face
+    mesh(bx(.36,.07,.1,1),S,0,hy+.12,hz+.24,g);
+    [-1,1].forEach(sd=>{sp(S,sd*.11,hy+.06,hz+.25,.07,.065,.06);sp(M.black,sd*.11,hy+.06,hz+.305,.025,.025,.012,8);
+      sp(S,sd*.29,hy+.13,hz+.02,.07,.05,.03).rotation.z=sd*.5;
+      sp(S,sd*.13,hy-.07,hz+.27,.09,.07,.07);});              // cheeks/jowls
+    sp(S,0,hy-.02,hz+.31,.11,.065,.07);[-1,1].forEach(sd=>sp(M.black,sd*.04,hy-.035,hz+.37,.018,.012,.01,8));
+    mesh(bx(.24,.09,.1,1),M.black,0,hy-.14,hz+.25,g);         // open mouth
+    sp(S,0,hy-.2,hz+.22,.17,.05,.12);                         // lower jaw
+    [-1,1].forEach(sd=>{[[.08,-1],[.03,-1]].forEach(([fx])=>{const f=mesh(new THREE.ConeGeometry(.018,.06,6),S,sd*fx,hy-.11,hz+.3,g);f.rotation.x=Math.PI;});
+      mesh(new THREE.ConeGeometry(.016,.05,6),S,sd*.08,hy-.18,hz+.3,g);});
+    // curly tail fan on the back
+    for(let i=0;i<7;i++){const a=(i/6-.5)*2.2;sp(i%2?Mo:S,Math.sin(a)*.22,y0+.5+Math.cos(a)*.22,-.52,.075,.075,.06,8);}sp(S,0,y0+.45,-.5,.1,.12,.06);
+    // under the raised front paw: ball (male) or cub (female)
+    const px=male?.16:-.16;
+    if(male){sp(S,px,y0+.15,.38,.15,.15,.15,16);for(let k=0;k<3;k++){const r=mesh(new THREE.TorusGeometry(.152,.012,6,24),Mo,px,y0+.15,.38,g);r.rotation.set(k*1.05,k*.7,0);}}
+    else{sp(S,px,y0+.1,.4,.12,.09,.15);sp(S,px+.02,y0+.2,.5,.08,.075,.075);for(let k=0;k<5;k++)sp(Mo,px+Math.cos(k*1.3)*.07,y0+.22+Math.sin(k*1.3)*.05,.46,.03,.03,.03,6);sp(M.black,px+.05,y0+.22,.57,.012,.012,.008,6);}
+    sp(S,px,y0+(male?.33:.27),.38,.1,.07,.13);                // the paw resting on top
+    circ(x,z,.8);}
+  shishi(-3.3,-6.9,.25,true);shishi(3.3,-6.9,-.25,false);
   toro(-6.4,-6.4,1.25,false,false);toro(6.4,-6.4,1.25,false,false);
   {const g=grp(-5.6,0,-3.4);mesh(bx(2.1,.75,1,2),M.stone,0,.375,0,g);mesh(new THREE.BoxGeometry(1.85,.03,.76),M.water,0,.72,0,g,false);
     const sp=mesh(cyl(.06,.06,.9,8),M.bamboo,.95,.95,0,g);sp.rotation.z=1.2;for(let i=0;i<4;i++){const l=mesh(cyl(.02,.02,.9,5),M.woodLight,-.55+i*.32,.8,-.15,g);l.rotation.x=1.45;mesh(cyl(.07,.06,.1,10),M.woodLight,-.55+i*.32,.8,.28,g);}
@@ -918,22 +949,22 @@ skin:std({color:0xe2b48a,roughness:.65}),
   const unitS=new THREE.SphereGeometry(1,24,16);
   function furry(parent,x,y,z,sx,sy,sz,len,mat){const base=mesh(unitS,mat||fur,x,y,z,parent);base.scale.set(sx,sy,sz);
     for(let i=0;i<SHELLS;i++){const f=(i+1)/SHELLS*len,m=mesh(unitS,shellM[i],x,y,z,parent,false,false);m.scale.set(sx+f,sy+f*.9,sz+f);}return base;}
-  furry(dogB,0,.3,-.02,.18,.16,.24,.05);furry(dogB,0,.4,.13,.21,.2,.16,.065);furry(dogB,0,.5,.2,.17,.12,.12,.06);
+  const BK=.92;furry(dogB,0,.3,-.02,.18*BK,.16*BK,.24*BK,.05);furry(dogB,0,.4,.13,.21*BK,.2*BK,.16*BK,.065);furry(dogB,0,.5,.2,.17,.12,.12,.06);
   const dEyes=[],dCheeks=[];const dHead=grp(0,.56,.25,dogB);
-  {furry(dHead,0,0,0,.135,.13,.13,.03);[-1,1].forEach(sd=>{const cg=grp(sd*.07,-.045,.03,dHead);cg.scale.set(.62,.75,.7);dCheeks.push(cg);furry(cg,0,0,0,.075,.07,.07,.04);
-      const ear=mesh(new THREE.ConeGeometry(.03,.06,10),fur,sd*.068,.128,-.045,dHead);ear.rotation.set(-.45,0,-sd*.38);mesh(new THREE.ConeGeometry(.016,.035,8),std({color:0xf0c8c8,roughness:.8}),sd*.066,.125,-.034,dHead,false).rotation.set(-.45,0,-sd*.38);
-      const eye=mesh(new THREE.SphereGeometry(.018,16,12),std({color:0x0a0706,roughness:.08,metalness:.1}),sd*.05,.032,.14,dHead,false);dEyes.push(eye);
+  {furry(dHead,0,0,0,.135,.13,.13,.03);[-1,1].forEach(sd=>{const cg=grp(sd*.07,-.045,.03,dHead);cg.scale.set(.5,.75,.7);dCheeks.push(cg);furry(cg,0,0,0,.075,.07,.07,.04);
+      const ear=mesh(new THREE.ConeGeometry(.036,.095,10),fur,sd*.068,.134,-.045,dHead);ear.rotation.set(-.4,0,-sd*.38);mesh(new THREE.ConeGeometry(.02,.057,8),std({color:0xf0c8c8,roughness:.8}),sd*.066,.129,-.032,dHead,false).rotation.set(-.4,0,-sd*.38);
+      mesh(new THREE.TorusGeometry(.017,.004,6,18),std({color:0x1a0f0c,roughness:.7}),sd*.05,.032,.144,dHead,false);const eye=mesh(new THREE.SphereGeometry(.0162,16,12),std({color:0x0a0706,roughness:.08,metalness:.1}),sd*.05,.032,.14,dHead,false);dEyes.push(eye);
       const hl=mesh(new THREE.SphereGeometry(.0055,8,6),std({color:0xffffff,emissive:0xffffff,emissiveIntensity:.6}),sd*.05+.006,.04,.158,dHead,false);dEyes.push(hl);});
-    furry(dHead,0,-.04,.125,.058,.046,.072,.012,furC);
-    const nose=mesh(new THREE.SphereGeometry(1,16,12),std({color:0x7e4a4a,roughness:.32}),0,-.022,.204,dHead,false);nose.scale.set(.02,.015,.014);nose.material.color.setHex(0x6e4242);
-    [-1,1].forEach(sd=>mesh(new THREE.SphereGeometry(.005,6,4),std({color:0x2a1414}),sd*.009,-.027,.217,dHead,false));
-    const lip=mesh(new THREE.TorusGeometry(.03,.0055,6,18,Math.PI),std({color:0x2a1d1d,roughness:.6}),0,-.06,.168,dHead,false);lip.rotation.set(-.35,0,Math.PI);}
-  const dJaw=grp(0,-.066,.11,dHead);furry(dJaw,0,-.008,.04,.042,.018,.05,.01,furC);
-  mesh(new THREE.SphereGeometry(1,12,8),std({color:0x3a1a1e,roughness:.7}),0,-.064,.135,dHead,false).scale.set(.03,.012,.028);
+    furry(dHead,0,-.04,.134,.052,.046,.094,.012,furC);
+    const nose=mesh(new THREE.SphereGeometry(1,16,12),std({color:0x0e0a0a,roughness:.28}),0,-.022,.222,dHead,false);nose.scale.set(.02,.015,.014);
+    [-1,1].forEach(sd=>mesh(new THREE.SphereGeometry(.005,6,4),std({color:0x000000}),sd*.009,-.027,.235,dHead,false));
+    const lip=mesh(new THREE.TorusGeometry(.03,.0055,6,18,Math.PI),std({color:0x2a1d1d,roughness:.6}),0,-.06,.168,dHead,false);lip.rotation.set(-.35,0,Math.PI);lip.position.z=.19;lip.scale.setScalar(.8);}
+  const dJaw=grp(0,-.066,.13,dHead);furry(dJaw,0,-.008,.04,.042,.018,.05,.01,furC);
+  mesh(new THREE.SphereGeometry(1,12,8),std({color:0x3a1a1e,roughness:.7}),0,-.064,.155,dHead,false).scale.set(.03,.012,.028);
   const tongue=mesh(new THREE.SphereGeometry(1,14,10),pinkM,0,.002,.06,dJaw,false);tongue.scale.set(.024,.006,.034);
-  const dMouth=new THREE.Object3D();dMouth.position.set(0,-.06,.2);dHead.add(dMouth);
-  const dLegs=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([sx,sz])=>{const l=grp(sx*.085,.17,sz*.13,dogB);furry(l,0,-.07,0,.04,.085,.04,.02);furry(l,0,-.155,.012,.038,.026,.045,.012);return l;});
-  const dTail=grp(0,.4,-.22,dogB);[[0,.06,-.02,.08],[0,.14,0,.095],[0,.2,.06,.085],[0,.22,.13,.065]].forEach(([x,y,z,r])=>furry(dTail,x,y,z,r,r,r,.06));
+  const dMouth=new THREE.Object3D();dMouth.position.set(0,-.06,.22);dHead.add(dMouth);
+  const LG=1.35;const dLegs=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([sx,sz])=>{const l=grp(sx*.085*BK,.17*LG,sz*.13*BK,dogB);furry(l,0,-.07*LG,0,.04,.085*LG,.04,.02);furry(l,0,-.155*LG,.012,.038,.026,.045,.012);return l;});
+  const dTail=grp(0,.4,-.22,dogB);[[0,.06,-.02,.08],[0,.14,0,.095],[0,.2,.06,.085],[0,.22,.13,.065]].forEach(([x,y,z,r])=>furry(dTail,x,y*1.15,z*1.15,r*1.15,r*1.15,r*1.15,.06));
   const dogFill=new THREE.PointLight(0xfff3e6,0,7,2);scene.add(dogFill);
   dog.traverse(o=>{if(o.isMesh)o.castShadow=true;});
   {const hb=new THREE.Mesh(new THREE.BoxGeometry(.8,1,1),new THREE.MeshBasicMaterial());hb.position.set(0,.4,0);hb.visible=false;hb.userData.pet=true;dog.add(hb);HIT.push(hb);}
@@ -1163,7 +1194,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   function enterClose(then){if(CU||PL)return;fade.classList.add('on');
     setTimeout(()=>{CU={ph:'idle',t:0};D.state='close';D.path=[];D.face=Math.atan2(P.z-D.z,P.x-D.x);D.ry=Math.PI/2-D.face;player.visible=false;$('#labels').style.visibility='hidden';stage.classList.add('close');
       closeUI(then==='food'?'food':'');if(then==='pet')setTimeout(doPet,450);setTimeout(()=>fade.classList.remove('on'),60);},220);}
-  function resetPose(){thrown.visible=false;handG.visible=false;crumbs.forEach(c=>c.visible=false);dogB.rotation.set(0,0,0);dogB.position.set(0,0,0);dJaw.rotation.x=0;dEyes.forEach(e=>e.scale.y=1);dCheeks.forEach((c,i)=>{c.scale.set(.62,.75,.7);c.position.x=(i?1:-1)*.07;});dHead.rotation.set(0,0,0);}
+  function resetPose(){thrown.visible=false;handG.visible=false;crumbs.forEach(c=>c.visible=false);dogB.rotation.set(0,0,0);dogB.position.set(0,0,0);dJaw.rotation.x=0;dEyes.forEach(e=>e.scale.y=1);dCheeks.forEach((c,i)=>{c.scale.set(.5,.75,.7);c.position.x=(i?1:-1)*.07;});dHead.rotation.set(0,0,0);}
   function exitCloseNow(){if(!CU)return;CU=null;dogFill.intensity=0;resetPose();player.visible=true;$('#labels').style.visibility='';stage.classList.remove('close');D.state='greet';D.t=6;}
   function exitClose(){if(!CU)return;fade.classList.add('on');setTimeout(()=>{exitCloseNow();if(petShown)petUI('main');setTimeout(()=>fade.classList.remove('on'),60);},220);}
   function closeUI(mode){petShown=true;petbar.hidden=false;petMsg.className='';
@@ -1202,7 +1233,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
     dogB.rotation.set(-.32*(1-lift*3),0,roll);dogB.position.set(.3*Math.sin(roll),-.04+.3*(1-Math.cos(roll))*.85,-.04);
     dTail.rotation.y=Math.sin(t*tail)*.5;dHead.rotation.set(hx,hy,hz);dJaw.rotation.x=jaw;
     const chT=CU.ph==='munch'?1:CU.ph==='happy'?.5:0;CU.ch=(CU.ch||0)+(chT-(CU.ch||0))*Math.min(1,dt*(chT>(CU.ch||0)?14:3));const bo=CU.ph==='munch'?Math.sin(T*13)*.12:0;
-    dCheeks.forEach((c,i)=>{const k=CU.ch;c.scale.set(.62+.7*k+bo*k,.75+.45*k+bo*.5*k,.7+.45*k);c.position.x=(i?1:-1)*(.07+.035*k);});dEyes.forEach(e=>e.scale.y=eyes);
+    dCheeks.forEach((c,i)=>{const k=CU.ch;c.scale.set(.5+.7*k+bo*k,.75+.45*k+bo*.5*k,.7+.45*k);c.position.x=(i?1:-1)*(.07+.035*k);});dEyes.forEach(e=>e.scale.y=eyes);
     crumbs.forEach(c=>{if(!c.visible)return;c.userData.life-=dt;c.userData.v.y-=6*dt;c.position.addScaledVector(c.userData.v,dt);if(c.position.y<.02){c.position.y=.02;c.userData.v.set(0,0,0);}if(c.userData.life<=0)c.visible=false;});
     hearts.forEach(h=>{if(h.userData.life>0){h.userData.life-=dt;const l=h.userData.life;h.position.set(hw.x+h.userData.ox*.5,hw.y+.2+(1.4-l)*.6,hw.z+h.userData.oz*.5);h.material.opacity=Math.min(1,l*1.5);h.scale.setScalar(.14);}else{h.material.opacity=0;h.scale.setScalar(.3);}});
   }
