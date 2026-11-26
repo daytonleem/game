@@ -174,6 +174,12 @@ h1{font:800 clamp(19px,5.4vw,24px)/1.05 "Shippori Mincho",serif;margin:0;letter-
 #bmsg{font-weight:700;text-align:center;margin:0;min-height:1.5em}
 #strike{width:100%;min-height:64px;font-size:19px}
 /* shop */
+.otabs{display:flex;gap:6px;background:#eadfc8;border-radius:999px;padding:4px;margin:0 0 14px;position:sticky;top:0;z-index:2}
+.otab{flex:1;border:0;background:transparent;border-radius:999px;min-height:42px;font-family:inherit;font-weight:700;font-size:15px;color:#5a4a3a;cursor:pointer}
+.otab.on{background:#fbf6ea;color:#2a2420;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.item.locked{opacity:.55}
+.donor{display:grid;gap:12px;justify-items:start}.donor .row{width:100%;justify-content:flex-end}
+.fld{display:grid;gap:6px;width:100%}.fld span{font-weight:700;font-size:14px}.fld input{font:inherit;font-size:18px;padding:12px 14px;border:1.5px solid #d8cbb0;border-radius:12px;background:#fffdf8;width:100%;box-sizing:border-box}
 h3.sh{font:800 20px/1.1 "Shippori Mincho",serif;margin:6px 0 0}
 .shop{display:grid;gap:10px}
 .item{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fbf6ea;border:1.5px solid #d8cbb0;border-radius:16px;padding:10px 12px}
@@ -1248,7 +1254,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   mesh(bx(7,9.4,.4,3),wallM,-5.5,4.7,5,hs);mesh(bx(7,9.4,.4,3),wallM,5.5,4.7,5,hs);mesh(bx(4,4.4,.4,3),wallM,0,7.2,5,hs);
   mesh(bx(18,.4,28,2),std({map:tx.wood,color:0x3a2416,roughness:.7}),0,9.4,-9,hs);
   for(let z=-22;z<=4;z+=2.2)mesh(bx(17.6,.22,.22,1),M.gold,0,9.1,z,hs);for(let x=-8;x<=8.01;x+=2)mesh(bx(.22,.22,27.6,1),M.lacquer,x,9.05,-9,hs);
-  [-6.6,6.6].forEach(x=>[-1,-6,-11,-16,-21].forEach(z=>{mesh(cyl(.32,.34,9.2,16),M.lacquer,x,4.6,z,hs);mesh(cyl(.45,.45,.25,16),M.stone,x,.12,z,hs);}));
+  const PILG=grp(0,0,0,hs);
   const winM=std({map:tx.shoji,emissive:0xffe2b0,emissiveMap:tx.shoji,emissiveIntensity:.9,roughness:.9});
   [-8.78,8.78].forEach(x=>[-3.5,-8.5,-13.5].forEach(z=>{const w=mesh(new THREE.PlaneGeometry(2.4,2.8),winM,x,4.4,z,hs,false,false);w.rotation.y=x<0?Math.PI/2:-Math.PI/2;}));
   const banner=txt=>{const c=C(256,1024),g=c.getContext('2d');g.fillStyle='#6e1712';g.fillRect(0,0,256,1024);g.strokeStyle='#d7a842';g.lineWidth=10;g.strokeRect(14,14,228,996);g.fillStyle='#ecc561';g.textAlign='center';g.textBaseline='middle';
@@ -1288,12 +1294,10 @@ skin:std({color:0xe2b48a,roughness:.65}),
   [-1.2,1.2].forEach(x=>{mesh(cyl(.4,.3,.08,16),M.gold,x,1.2,-13.3,hs);[[0,0],[.14,.1],[-.14,.08],[0,.0]].forEach(([dx,dz],k)=>mesh(new THREE.SphereGeometry(.12,12,10),std({color:0xf39a2b,roughness:.6}),x+dx,1.33+(k===3?.18:0),-13.3+dz,hs));});
   mesh(new THREE.LatheGeometry(v2([[0,0],[.25,.02],[.3,.18],[.28,.2]]),24),M.bronze,0,1.17,-12.9,hs);
   const BT=V3(0,1.3,-10.9);
-  {const g=grp(0,0,-10.9,hs);mesh(cyl(.8,.9,.4,8),M.stone,0,.2,0,g);[0,2.09,4.19].forEach(a=>mesh(cyl(.08,.11,.5,8),M.bronze,Math.cos(a)*.55,.55,Math.sin(a)*.55,g));
-    mesh(new THREE.LatheGeometry(v2([[0,0],[.6,.02],[.88,.22],[.92,.5],[.84,.56]]),28),M.bronze,0,.72,0,g);mesh(cyl(.82,.82,.04,28),std({color:0x9a9384,roughness:1}),0,1.26,0,g,false);
-    [0,Math.PI].forEach(a=>{const hd=mesh(new THREE.TorusGeometry(.2,.04,8,16),M.bronze,Math.cos(a)*.95,1.05,Math.sin(a)*.95,g);hd.rotation.y=Math.PI/2-a;});}
+  const URNG=grp(0,0,-10.9,hs);
   const STANDS=[-3.3,3.3].map(x=>{const g=grp(x,0,-11.8,hs);[[-.85,-.25],[.85,-.25],[-.85,.25],[.85,.25]].forEach(([a,b])=>mesh(cyl(.04,.04,1.45,8),M.lacquer,a,.72,b,g));
     mesh(bx(1.9,.07,.6,1),M.lacquer,0,.92,0,g);mesh(bx(1.9,.07,.4,1),M.lacquer,0,1.38,-.1,g);mesh(bx(1.9,.9,.05,1),M.gold,0,1.6,-.3,g);return g;});
-  for(let z of[-6.4,-7.8])for(let x=-2.4;x<=2.41;x+=1.2)mesh(bx(.8,.14,.8,1),std({color:0x8a2a22,roughness:1}),x,.07,z,hs);
+  const CUSG=grp(0,0,0,hs);
   {const g=grp(4.1,0,-3.4,hs);mesh(bx(1,1.05,3,1.5),M.woodMid,0,.52,0,g);mesh(bx(1.25,.08,3.2,1.5),M.woodDark,0,1.08,0,g);mesh(bx(.4,2.6,3,1.5),M.woodDark,1.3,1.3,0,g);
     [.6,1.2,1.8].forEach(y=>mesh(bx(.45,.05,3,1),M.woodLight,1.08,y,0,g));
     for(let i=0;i<14;i++){const y=[.6,1.2,1.8][i%3]+.1,z=-1.3+(i%7)*.42;mesh(bx(.22,.18,.3,1),std({color:rnd([0xb8322a,0xd8a73a,0x2f4a6e,0xf2e6d0])}),1.05,y,z,g);}
@@ -1312,15 +1316,15 @@ skin:std({color:0xe2b48a,roughness:.65}),
     g.fillStyle='#8e1d16';g.beginPath();g.arc(70,32,3,0,7);g.fill();[[20,120],[100,260],[24,380]].forEach(([x,y])=>{g.strokeStyle='#d7a842';g.lineWidth=3;g.beginPath();g.arc(x,y,9,0,Math.PI*1.5);g.stroke();});return T(c);})();
   const dragonScaleT=(()=>{const c=C(128,64),g=c.getContext('2d');g.fillStyle='#c89432';g.fillRect(0,0,128,64);for(let y=0;y<64;y+=8)for(let x=(y/8)%2?0:8;x<128;x+=16){g.fillStyle='#e9c25a';g.beginPath();g.arc(x+8,y+8,7,Math.PI,0);g.fill();g.strokeStyle='#8a5c18';g.lineWidth=1.5;g.beginPath();g.arc(x+8,y+8,7,Math.PI,0);g.stroke();}const t=T(c,6,1);return t;})();
   const dGold=std({map:dragonScaleT,metalness:.85,roughness:.32,emissive:0x2a1804}),dFin=std({color:0xd8402a,roughness:.5,side:THREE.DoubleSide}),dEye=std({color:0xff3a1a,emissive:0xff2a10,emissiveIntensity:1.5});
-  function makeDragon(){const g=new THREE.Group(),turns=2.6,R0=.088,y0=.1,y1=1.12,pts=[];
+  function makeDragon(R0,y1,turns,lite){R0=R0||.088;y1=y1||1.12;turns=turns||2.6;const g=new THREE.Group(),y0=.1,pts=[];
     for(let i=0;i<=60;i++){const u=i/60,a=u*turns*Math.PI*2;pts.push(V3(Math.cos(a)*R0,y0+u*(y1-y0),Math.sin(a)*R0));}
     const curve=new THREE.CatmullRomCurve3(pts),TS=120,RS=10,geo=new THREE.TubeGeometry(curve,TS,.026,RS,false),pa=geo.attributes.position;
     for(let i=0;i<=TS;i++){const c0=curve.getPointAt(i/TS),u=i/TS,f=u<.15?.25+u/.15*.75:u>.9?1-(u-.9)*2.5:1;for(let j=0;j<=RS;j++){const k=i*(RS+1)+j;pa.setXYZ(k,c0.x+(pa.getX(k)-c0.x)*f,c0.y+(pa.getY(k)-c0.y)*f,c0.z+(pa.getZ(k)-c0.z)*f);}}
     geo.computeVertexNormals();g.add(new THREE.Mesh(geo,dGold));
-    for(let i=8;i<TS-6;i+=6){const u=i/TS,c0=curve.getPointAt(u),tg=curve.getTangentAt(u),out=V3(c0.x,0,c0.z).normalize(),fin=new THREE.Mesh(new THREE.ConeGeometry(.012,.04,4),dFin);
+    for(let i=8;i<TS-6;i+=lite?10:6){const u=i/TS,c0=curve.getPointAt(u),tg=curve.getTangentAt(u),out=V3(c0.x,0,c0.z).normalize(),fin=new THREE.Mesh(new THREE.ConeGeometry(.012,.04,4),dFin);
       fin.position.copy(c0).addScaledVector(out,.018).add(V3(0,.02,0));fin.lookAt(c0.clone().addScaledVector(out,.2).add(V3(0,.15,0)));fin.rotateX(Math.PI/2);g.add(fin);}
     [.25,.45,.62,.8].forEach(u=>{const c0=curve.getPointAt(u),out=V3(c0.x,0,c0.z).normalize();for(const sd of[-1,1]){const cl=new THREE.Mesh(new THREE.SphereGeometry(.013,8,6),dGold);cl.position.copy(c0).addScaledVector(out,.02).add(V3(0,sd*.022,0));g.add(cl);
-      for(let k=-1;k<=1;k++){const tal=new THREE.Mesh(new THREE.ConeGeometry(.004,.016,5),std({color:0xf5ecd8}));tal.position.copy(cl.position).addScaledVector(out,.012).add(V3(0,sd*.006+k*.006,0));tal.lookAt(cl.position.clone().addScaledVector(out,.1));tal.rotateX(Math.PI/2);g.add(tal);}}});
+      if(!lite)for(let k=-1;k<=1;k++){const tal=new THREE.Mesh(new THREE.ConeGeometry(.004,.016,5),std({color:0xf5ecd8}));tal.position.copy(cl.position).addScaledVector(out,.012).add(V3(0,sd*.006+k*.006,0));tal.lookAt(cl.position.clone().addScaledVector(out,.1));tal.rotateX(Math.PI/2);g.add(tal);}}});
     const end=curve.getPointAt(1),tg=curve.getTangentAt(1),hd=new THREE.Group();hd.position.copy(end);hd.lookAt(end.clone().add(V3(tg.x*.3+end.x*3,.25,tg.z*.3+end.z*3)));g.add(hd);
     const sk=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),dGold);sk.scale.set(.034,.03,.04);hd.add(sk);
     const sn=new THREE.Mesh(new THREE.BoxGeometry(.036,.022,.05),dGold);sn.position.set(0,-.004,.045);hd.add(sn);const jw=new THREE.Mesh(new THREE.BoxGeometry(.03,.01,.045),dGold);jw.position.set(0,-.022,.038);jw.rotation.x=.35;hd.add(jw);
@@ -1331,6 +1335,77 @@ skin:std({color:0xe2b48a,roughness:.65}),
       const wc=new THREE.CatmullRomCurve3([V3(sd*.014,-.004,.065),V3(sd*.05,.0,.07),V3(sd*.08,-.02,.04),V3(sd*.1,-.05,.02)]);hd.add(new THREE.Mesh(new THREE.TubeGeometry(wc,10,.0022,4,false),std({color:0xf0d070,metalness:.6,roughness:.4})));
       const mane=new THREE.Mesh(new THREE.ConeGeometry(.012,.045,4),dFin);mane.position.set(sd*.022,.008,-.02);mane.rotation.set(-1.4,0,sd*.6);hd.add(mane);});
     g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});return g;}
+  /* temple interior upgrades (donations): pillars, cushions, Buddha, urn */
+  const clearG=g=>{while(g.children.length)g.remove(g.children[0]);};
+  const PILS=[];[-6.6,6.6].forEach(x=>[-1,-6,-11,-16,-21].forEach(z=>{PILS.push([x,z]);hhit('pillar',x,4.6,z,1,9.2,1);}));
+  const cloudT=(()=>{const c=C(256,512),g=c.getContext('2d');g.fillStyle='#a3241a';g.fillRect(0,0,256,512);
+    for(let i=0;i<14;i++){const x=R()*256,y=R()*512,r=16+R()*18;g.strokeStyle=i%2?'#e8bf55':'#c99a34';g.lineWidth=5;g.lineCap='round';
+      for(const dx of[-256,0,256])for(const dy of[-512,0,512]){g.beginPath();for(let k=0;k<=40;k++){const a=k/40*Math.PI*3.2,rr=r*(1-k/48);g.lineTo(x+dx+Math.cos(a)*rr,y+dy+Math.sin(a)*rr);}g.stroke();
+        g.beginPath();g.moveTo(x+dx+r,y+dy);g.bezierCurveTo(x+dx+r+30,y+dy-20,x+dx+r+50,y+dy+24,x+dx+r+80,y+dy+4);g.stroke();}}
+    g.fillStyle='#e8bf55';g.fillRect(0,0,256,10);g.fillRect(0,502,256,10);const t=T(c,2,4);return t;})();
+  const strawT=(()=>{const c=C(256),g=c.getContext('2d');g.fillStyle='#c9a65a';g.fillRect(0,0,256,256);for(let r=6;r<128;r+=7){g.strokeStyle=r%14?'#a8843c':'#dcc07a';g.lineWidth=4;g.beginPath();g.arc(128,128,r,0,7);g.stroke();}
+    dots(g,256,256,1500,['#8a6a30','#e8d090'],1,2,.5);const t=T(c);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t;})();
+  const brocT=(()=>{const c=C(256),g=c.getContext('2d');g.fillStyle='#8e1d16';g.fillRect(0,0,256,256);g.strokeStyle='#e0b24a';g.lineWidth=3;
+    for(let y=0;y<256;y+=64)for(let x=0;x<256;x+=64){g.beginPath();g.arc(x+32,y+32,18,0,7);g.stroke();g.beginPath();g.arc(x+32,y+32,8,0,7);g.stroke();for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;g.beginPath();g.moveTo(x+32+Math.cos(a)*20,y+32+Math.sin(a)*20);g.lineTo(x+32+Math.cos(a)*30,y+32+Math.sin(a)*30);g.stroke();}}
+    g.lineWidth=10;g.strokeRect(5,5,246,246);return T(c);})();
+  const engrT=(()=>{const c=C(512,256),g=c.getContext('2d');g.fillStyle='#d8a940';g.fillRect(0,0,512,256);g.strokeStyle='#6e4a12';g.lineWidth=4;g.lineCap='round';
+    g.beginPath();for(let x=0;x<=512;x+=4)g.lineTo(x,128+Math.sin(x/512*Math.PI*4)*40);g.stroke();
+    for(let x=0;x<512;x+=14){const y=128+Math.sin(x/512*Math.PI*4)*40;g.beginPath();g.arc(x,y,9,0,Math.PI);g.stroke();}
+    for(let i=0;i<10;i++){const x=i*51+25,y=i%2?60:196;for(let k=1;k<4;k++){g.beginPath();g.arc(x,y,k*7,Math.PI,Math.PI*2.4);g.stroke();}}
+    g.fillStyle='#6e4a12';g.fillRect(0,0,512,12);g.fillRect(0,244,512,12);return T(c);})();
+  const PM={verm:std({map:tx.wood,color:0xd8391f,roughness:.22}),cloud:std({map:cloudT,roughness:.3,metalness:.15}),marble:std({map:tx.stone,color:0xf4efe4,roughness:.45}),
+    gilt:std({color:0xe0b04a,metalness:1,roughness:.25,emissive:0x2c1a06}),silver:std({color:0xe4e8ee,metalness:1,roughness:.2}),
+    straw:std({map:strawT,roughness:1}),silk:std({color:0xe8a92a,roughness:.4,metalness:.1}),redS:std({color:0xa8261a,roughness:.5}),
+    rose:std({map:tx.wood,color:0x5a2216,roughness:.28}),broc:std({map:brocT,roughness:.6}),goldSilk:std({color:0xf2c64a,roughness:.32,metalness:.35}),
+    engr:std({map:engrT,bumpMap:engrT,bumpScale:.03,metalness:1,roughness:.3,emissive:0x2c1a06})};
+  function plaqueTex(name){const c=C(256,512),g=c.getContext('2d');g.fillStyle='#7a1610';g.fillRect(0,0,256,512);g.strokeStyle='#e8bf55';g.lineWidth=12;g.strokeRect(10,10,236,492);g.lineWidth=3;g.strokeRect(26,26,204,460);
+    g.fillStyle='#f0cd6a';g.textAlign='center';g.textBaseline='middle';g.font='800 62px "Noto Serif TC","PingFang TC","Songti TC",serif';['功','德','主'].forEach((ch,i)=>g.fillText(ch,128,80+i*68));
+    const nm=name||'';if(/[㐀-鿿]/.test(nm)&&[...nm].length<=4){const n=[...nm].length;g.font='800 58px "Noto Serif TC","PingFang TC",serif';[...nm].forEach((ch,i)=>g.fillText(ch,128,300+i*60-(n-1)*20));}
+    else{g.save();g.translate(128,370);g.rotate(Math.PI/2);let fs=72;g.font=`700 ${fs}px "Shippori Mincho",serif`;while(g.measureText(nm).width>220&&fs>24){fs-=4;g.font=`700 ${fs}px "Shippori Mincho",serif`;}g.fillText(nm,0,0);g.restore();}
+    return T(c);}
+  function buildPillars(t){clearG(PILG);const mat=t>=3?PM.cloud:t>=1?PM.verm:M.lacquer;const pt=t>=4?plaqueTex(S.pDonor&&S.pDonor.name):null;
+    PILS.forEach(([x,z])=>{mesh(cyl(.32,.34,9.2,16),mat,x,4.6,z,PILG);
+      if(t>=2){mesh(cyl(.6,.7,.3,20),PM.marble,0,0,0,PILG).position.set(x,.15,z);for(let i=0;i<12;i++){const a=i/12*Math.PI*2,p=mesh(new THREE.SphereGeometry(1,10,8),PM.marble,x+Math.cos(a)*.42,.42,z+Math.sin(a)*.42,PILG);p.scale.set(.15,.2,.07);p.rotation.set(0,Math.PI/2-a,0);p.rotateX(-.5);}
+        mesh(bx(.95,.32,.95,1),PM.gilt,x,8.95,z,PILG);mesh(bx(1.25,.12,.5,1),PM.gilt,x,8.75,z,PILG);}
+      else mesh(cyl(.45,.45,.25,16),M.stone,x,.12,z,PILG);
+      if(t>=1)[[.6,.18],[8.5,.18],[4.6,.08]].forEach(([y,h])=>mesh(cyl(.355,.355,h,18),PM.gilt,x,y,z,PILG));
+      if(t>=4){const dr=makeDragon(.088,1.72,2.4,true);dr.scale.setScalar(4.6);const th=2.4*Math.PI*2,ph=Math.atan2(Math.sin(th),Math.cos(th)),want=x<0?.46:2.68;dr.rotation.y=ph-want;dr.position.set(x,0,z);PILG.add(dr);
+        const pl=new THREE.Mesh(new THREE.PlaneGeometry(.5,1),std({map:pt,roughness:.6}));pl.position.set(x+(x<0?.36:-.36),2.1,z);pl.rotation.y=x<0?Math.PI/2:-Math.PI/2;PILG.add(pl);}});}
+  const CPOS=[];for(const z of[-6.4,-7.8])for(let x=-2.4;x<=2.41;x+=1.2)CPOS.push([x,z]);
+  function buildCush(t){clearG(CUSG);CPOS.forEach(([x,z])=>{
+    if(t===0)mesh(bx(.8,.14,.8,1),std({color:0x8a2a22,roughness:1}),x,.07,z,CUSG);
+    else if(t===1){mesh(cyl(.4,.42,.15,28),PM.straw,x,.075,z,CUSG);}
+    else if(t===2){mesh(new THREE.SphereGeometry(1,24,12),PM.silk,x,.08,z,CUSG).scale.set(.44,.1,.44);const tr=mesh(new THREE.TorusGeometry(.41,.03,8,32),PM.redS,x,.07,z,CUSG);tr.rotation.x=Math.PI/2;
+      [0,1,2,3].forEach(k=>{const a=k*Math.PI/2+Math.PI/4;mesh(cyl(.018,.03,.12,8),PM.gilt,x+Math.cos(a)*.42,.05,z+Math.sin(a)*.42,CUSG);});}
+    else if(t===3){mesh(bx(.94,.07,.94,1),PM.rose,x,.065,z,CUSG);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>mesh(cyl(.045,.035,.04,8),PM.rose,x+a*.4,.02,z+b*.4,CUSG));
+      mesh(bx(.98,.025,.98,1),PM.gilt,x,.1,z,CUSG);mesh(bx(.8,.09,.8,1),PM.broc,x,.155,z,CUSG);}
+    else{for(let i=0;i<16;i++){const a=i/16*Math.PI*2,p=mesh(new THREE.SphereGeometry(1,10,8),PM.gilt,x+Math.cos(a)*.4,.08,z+Math.sin(a)*.4,CUSG);p.scale.set(.13,.09,.05);p.rotation.set(0,Math.PI/2-a,0);p.rotateX(-.7);}
+      mesh(cyl(.36,.38,.1,28),PM.goldSilk,x,.08,z,CUSG);mesh(new THREE.SphereGeometry(1,24,10),PM.goldSilk,x,.13,z,CUSG).scale.set(.36,.06,.36);const r=mesh(new THREE.TorusGeometry(.18,.018,6,24),PM.redS,x,.19,z,CUSG);r.rotation.x=Math.PI/2;}});}
+  const BUDS=[[{map:tx.wood,color:0xb27a46,metalness:0,roughness:.62,emissive:0},{color:0x5e3a1e,metalness:0,roughness:.7}],
+    [{map:tx.bronze,color:0xc8925a,metalness:.85,roughness:.38,emissive:0x140a02},{color:0x5a3c1e,metalness:.7,roughness:.45}],
+    [{map:null,color:0xe6eaef,metalness:1,roughness:.2,emissive:0x0a0c10},{color:0x8c939c,metalness:.9,roughness:.32}],
+    [{map:null,color:0xdcab46,metalness:1,roughness:.26,emissive:0x2c1a06},{color:0x8a6420,metalness:.8,roughness:.4}]];
+  function setBuddha(t){const [a,b]=BUDS[t];[[gold,a],[goldDk,b]].forEach(([m,p])=>{m.map=p.map||null;m.color.setHex(p.color);m.metalness=p.metalness;m.roughness=p.roughness;m.emissive.setHex(p.emissive||0);m.needsUpdate=true;});}
+  function buildUrn(t){clearG(URNG);const g=URNG,mat=[M.bronze,PM.silver,PM.gilt,PM.engr][t],trim=t>=2?PM.gilt:mat;
+    mesh(cyl(.8,.9,.4,8),t>=2?PM.marble:M.stone,0,.2,0,g);if(t>=2)mesh(cyl(.84,.84,.05,8),PM.gilt,0,.42,0,g);
+    [0,2.09,4.19].forEach(a=>{mesh(cyl(.08,.11,.5,8),trim,Math.cos(a)*.55,.55,Math.sin(a)*.55,g);if(t>=2)mesh(new THREE.SphereGeometry(.13,12,10),trim,Math.cos(a)*.55,.42,Math.sin(a)*.55,g);});
+    mesh(new THREE.LatheGeometry(v2([[0,0],[.6,.02],[.88,.22],[.92,.5],[.84,.56]]),36),mat,0,.72,0,g);mesh(cyl(.82,.82,.04,28),std({color:0x9a9384,roughness:1}),0,1.26,0,g,false);
+    if(t>=1){const bd=mesh(new THREE.TorusGeometry(.905,.028,8,40),trim,0,1.06,0,g);bd.rotation.x=Math.PI/2;}
+    if(t>=2){const bd=mesh(new THREE.TorusGeometry(.86,.035,8,40),PM.gilt,0,1.27,0,g);bd.rotation.x=Math.PI/2;}
+    if(t<3){[0,Math.PI].forEach(a=>{const hd=mesh(new THREE.TorusGeometry(.2,.04,8,16),trim,Math.cos(a)*.95,1.05,Math.sin(a)*.95,g);hd.rotation.y=Math.PI/2-a;});return;}
+    [-1,1].forEach(sd=>{const cv=new THREE.CatmullRomCurve3([V3(sd*.86,.86,0),V3(sd*1.1,.88,.02),V3(sd*1.24,1.1,.04),V3(sd*1.16,1.38,.06),V3(sd*1.26,1.58,.1)]),TS=40,geo=new THREE.TubeGeometry(cv,TS,.065,10,false),pa=geo.attributes.position;
+      for(let i=0;i<=TS;i++){const c0=cv.getPointAt(i/TS),u=i/TS,f=u<.25?.35+u/.25*.65:1;for(let j=0;j<=10;j++){const k=i*11+j;pa.setXYZ(k,c0.x+(pa.getX(k)-c0.x)*f,c0.y+(pa.getY(k)-c0.y)*f,c0.z+(pa.getZ(k)-c0.z)*f);}}geo.computeVertexNormals();
+      g.add(new THREE.Mesh(geo,dGold));for(let i=4;i<TS-3;i+=5){const p=cv.getPointAt(i/TS),f=mesh(new THREE.ConeGeometry(.025,.08,4),dFin,p.x+sd*.05,p.y+.05,p.z,g,false);f.rotation.z=-sd*.5;}
+      const hd=grp(sd*1.26,1.6,.1,g);hd.lookAt(V3(sd*2.4,1.75,1.4));const sk=mesh(new THREE.SphereGeometry(1,14,10),dGold,0,0,0,hd);sk.scale.set(.1,.085,.11);
+      mesh(bx(.1,.06,.14,1),dGold,0,-.01,.13,hd);const jw=mesh(bx(.085,.03,.12,1),dGold,0,-.06,.11,hd);jw.rotation.x=.35;
+      mesh(new THREE.SphereGeometry(.035,10,8),std({color:0xfff6e0,emissive:0xffd890,emissiveIntensity:.6,roughness:.2}),0,-.035,.23,hd);
+      [-1,1].forEach(e=>{mesh(new THREE.SphereGeometry(.02,8,6),dEye,e*.05,.035,.06,hd);const hn=mesh(new THREE.ConeGeometry(.018,.14,6),std({color:0xf5ecd8,roughness:.4}),e*.04,.09,-.03,hd);hn.rotation.set(-.9,0,e*.35);
+        const mn=mesh(new THREE.ConeGeometry(.03,.12,4),dFin,e*.06,.02,-.06,hd);mn.rotation.set(-1.4,0,e*.6);});});}
+  function applyUp(){const U=S.up||{};buildPillars(U.p||0);buildCush(U.c||0);setBuddha(U.b||0);buildUrn(U.u||0);}
+  applyUp();
+  function pillarCard(){hallcard.hidden=false;const t=(S.up&&S.up.p)||0,tier=UPG.p.tiers[t];$('#hcTitle').textContent=`殿柱 ${tier[0]}`;
+    $('#hcMsg').textContent=t>=4&&S.pDonor?`A golden dragon coils up this pillar. The donor plaque reads 功德主 ${S.pDonor.name}, given on ${S.pDonor.day}. May their merit shine for all beings.`:t>=4?'A golden dragon coils up this pillar.':`${tier[2]} Donate at the 供品 counter to upgrade the hall.`;
+    $('#hcRow').innerHTML=`<button class="btn sm pri" id="hcDon">Donate</button><button class="btn sm" id="hcClose">Close</button>`;$('#hcClose').onclick=()=>hallcard.hidden=true;$('#hcDon').onclick=()=>{hallcard.hidden=true;hallGo(2.9,-3.4,()=>openOffer('don'),0);};}
   const flame=(par,x,y,z,s)=>{const f=mesh(new THREE.ConeGeometry(.03*s,.11*s,10),M.flame,x,y+.05*s,z,par,false,false);const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.8}));gl.position.set(x,y+.05*s,z);gl.scale.setScalar(.38*s);par.add(gl);FLAMES.push({f,gl,ph:R()*6});};
   const ember=std({color:0xff6a20,emissive:0xff5a10,emissiveIntensity:2});
   function sticks(x,z,h,r,col,n,spread){for(let i=0;i<n;i++){const a=i/n*Math.PI*2,ox=Math.cos(a)*spread,oz=Math.sin(a)*spread;const st=mesh(cyl(r,r,h,6),std({color:col,roughness:.9}),x+ox,BT.y+h/2,z+oz,offerG,false,false);st.rotation.set(oz*.6,0,-ox*.6);
@@ -1378,6 +1453,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
       if(a==='buddha'){let best=CUSH[0],bd=1e9;CUSH.forEach(c=>{const d=Math.hypot(c[0]-HP.x,c[1]-HP.z);if(d<bd){bd=d;best=c;}});return hallGo(best[0],best[1],()=>pray(),N);}
       if(a==='poe')return hallGo(-3.3,-3.4,()=>poeCard(),Math.PI);
       if(a==='chart')return hallGo(-5.0,-8.2,()=>{chartCard();if(S.bday)showChart(S.bday);},Math.PI);
+      if(a==='pillar'){const p=h.object.position;return hallGo(p.x<0?-5.6:5.6,p.z,()=>pillarCard(),p.x<0?Math.PI:0);}
       if(a==='tower')return hallGo(4.5,-11.9,()=>towerCard(),Math.atan2(-1.5,1));}
     if(hray.ray.intersectPlane(plane,hitP))hallGo(hitP.x,hitP.z);}
   /* kneeling prayer on a cushion: kneel, palms together, three bows, rise */
@@ -1550,7 +1626,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
     }
     requestAnimationFrame(frame);
   }
-  return{refresh,walkTo,frame,startPlace,buildPlayer,placing:()=>!!PL,cancelPlace:()=>endPlace(false),stop:()=>{P.path=[];P.pend=null;keys.clear();ptrs.clear();drag=null;pinch0=0;},clearNear:()=>{near=null;prompt.hidden=true;exitCloseNow();hidePet();},closeup:()=>!!CU};
+  return{applyUp:()=>applyUp(),refresh,walkTo,frame,startPlace,buildPlayer,placing:()=>!!PL,cancelPlace:()=>endPlace(false),stop:()=>{P.path=[];P.pend=null;keys.clear();ptrs.clear();drag=null;pinch0=0;},clearNear:()=>{near=null;prompt.hidden=true;exitCloseNow();hidePet();},closeup:()=>!!CU};
 }
 
 /* =========================================================
@@ -1610,12 +1686,48 @@ const OFFICON={
   can_c:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><path d="M16 24h16l-2 16H18z" fill="#dfe8ec" stroke="#b8c4ca"/><rect x="18" y="30" width="12" height="9" fill="#f6efe0"/><path d="M24 29c-3-4 0-9 0-11 0 2 3 7 0 11z" fill="#ffb43a"/></svg>',
   can_l:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><path d="M10 32q6-10 14-2 8-8 14 2-14 8-28 0z" fill="#f2a0b8"/><path d="M16 30q4-10 8-4 4-6 8 4-8 5-16 0z" fill="#fbe0e8"/><path d="M24 24c-3-4 0-9 0-11 0 2 3 7 0 11z" fill="#ffb43a"/></svg>',
   can_g:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><path d="M5 36q8-16 19-4 11-12 19 4-19 9-38 0z" fill="#f2a0b8"/><path d="M11 34q6-14 13-5 7-9 13 5-13 6-26 0z" fill="#fbe0e8"/><rect x="21" y="18" width="6" height="12" fill="#fff6e8"/><path d="M24 17c-4-5 0-11 0-13 0 2 4 8 0 13z" fill="#ffb43a"/></svg>'};
-function openOffer(){G?.stop?.();G=null;curId='offer';$('#ovTitle').textContent='供品 Offering Counter';ov.hidden=false;renderOffer();}
-function renderOffer(){if(!S.inv)S.inv={};api.stat(`${S.karma} karma`);
+let offTab='off';
+function openOffer(tab){G?.stop?.();G=null;curId='offer';offTab=typeof tab==='string'?tab:'off';$('#ovTitle').textContent='供品 Offering Counter';ov.hidden=false;renderOffer();}
+function renderOffer(){api.stat(`${S.karma} karma`);offTab==='don'?renderDon():renderOff();
+  body.querySelectorAll('.otab').forEach(b=>b.onclick=()=>{offTab=b.dataset.t;renderOffer();body.scrollTop=0;});}
+const offTabs=()=>`<div class="otabs" role="tablist"><button class="otab${offTab==='off'?' on':''}" data-t="off" role="tab" aria-selected="${offTab==='off'}">供品 Offerings</button><button class="otab${offTab==='don'?' on':''}" data-t="don" role="tab" aria-selected="${offTab==='don'}">功德 Donations</button></div>`;
+const UPG={
+  p:{name:'Hall pillars',zh:'殿柱',tiers:[['Plain red lacquer',0,'Simple lacquered wooden pillars.'],['Vermilion and gold bands',80,'Glossy vermilion lacquer with gilded bands.'],['Carved lotus bases',160,'White marble lotus bases and gilded capitals.'],['Gold cloud painting',300,'Hand-painted gold clouds swirl up every pillar.'],['Golden dragons',500,'Golden dragons coil up every pillar, and your name is carved on the donor plaques.']]},
+  c:{name:'Kneeling cushions',zh:'拜墊',tiers:[['Plain red mats',0,'Thin cloth mats on the floorboards.'],['Woven straw cushions',40,'Round cushions of hand-woven rush.'],['Saffron silk cushions',90,'Plump silk cushions with red piping and gold tassels.'],['Brocade on rosewood kneelers',160,'Red-and-gold brocade on low carved rosewood stands.'],['Golden lotus cushions',280,'Gold silk cushions set in gilded lotus petals.']]},
+  b:{name:'Buddha statue',zh:'佛像',tiers:[['Carved wood',0,'Carved from camphor wood by village craftsmen.'],['Bronze',200,'Cast in temple bronze with a warm patina.'],['Silver',400,'Clad in polished silver that glows in the candlelight.'],['Gold',700,'Covered in gold leaf, radiant from the doorway.']]},
+  u:{name:'Incense urn',zh:'香爐',tiers:[['Bronze urn',0,'A simple bronze urn on three legs.'],['Silver urn',120,'Polished silver with a raised band.'],['Gold urn',250,'Gilded, with lion-paw feet on a marble plinth.'],['Engraved gold urn with dragon handles',450,'Engraved with clouds and waves, with two golden dragons for handles.']]}};
+const UPC={p:['#b4301f','#d8391f','#d8391f','#b4301f','#b4301f'],c:['#8a2a22','#c9a65a','#e8a92a','#8e1d16','#f2c64a'],b:['#a8743e','#9a6a38','#d8dde3','#e0b04a'],u:['#7a5a32','#d8dde3','#e0b04a','#e0b04a']};
+function upIcon(k,t){const c=UPC[k][t],bg='<circle cx="24" cy="24" r="23" fill="#efe5d0"/>';
+  if(k==='p')return `<svg viewBox="0 0 48 48">${bg}<rect x="18" y="8" width="12" height="32" fill="${c}"/>${t>=1?'<rect x="17" y="10" width="14" height="3" fill="#e0b04a"/><rect x="17" y="35" width="14" height="3" fill="#e0b04a"/>':''}${t>=2?'<path d="M12 42q4-6 12-4 8-2 12 4z" fill="#f4efe4" stroke="#cfc6b4"/>':'<rect x="15" y="39" width="18" height="3" fill="#8f8b83"/>'}${t>=3?'<path d="M21 16q4-3 6 0M21 24q4-3 6 0M21 32q4-3 6 0" stroke="#e8bf55" stroke-width="1.6" fill="none"/>':''}${t>=4?'<path d="M14 36c10 0 14-3 6-7s-6-7 4-9 8-6 0-9" stroke="#e8bf55" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="25" cy="10" r="3" fill="#e8bf55"/>':''}</svg>`;
+  if(k==='c')return `<svg viewBox="0 0 48 48">${bg}${t>=3?'<rect x="9" y="32" width="30" height="5" fill="#5a2216"/>':''}${t>=4?'<path d="M8 32q4-8 8-2 4-8 8-2 4-8 8-2 4-8 8 6z" fill="#e0b04a"/>':''}<ellipse cx="24" cy="29" rx="15" ry="${t===0?3:5}" fill="${c}"/>${t===2?'<ellipse cx="24" cy="29" rx="15" ry="5" fill="none" stroke="#a8261a" stroke-width="1.5"/>':''}</svg>`;
+  if(k==='b')return `<svg viewBox="0 0 48 48">${bg}<circle cx="24" cy="21" r="13" fill="none" stroke="${c}" stroke-width="1.5" opacity=".6"/><path d="M12 40q2-16 12-16t12 16z" fill="${c}"/><circle cx="24" cy="17" r="6" fill="${c}"/><circle cx="24" cy="11" r="2.5" fill="${c}"/></svg>`;
+  return `<svg viewBox="0 0 48 48">${bg}<path d="M10 22h28q0 14-14 14T10 22z" fill="${c}"/><rect x="10" y="20" width="28" height="3" fill="${t>=2?'#e0b04a':c}"/><path d="M16 35l-2 6M24 36v6M32 35l2 6" stroke="${c}" stroke-width="2.5"/>${t>=3?'<path d="M10 24c-6-2-6-8-2-10M38 24c6-2 6-8 2-10" stroke="#c99a34" stroke-width="3" fill="none"/><circle cx="8" cy="13" r="2.4" fill="#c99a34"/><circle cx="40" cy="13" r="2.4" fill="#c99a34"/>':'<path d="M10 24a3 3 0 1 1 0-1M38 24a3 3 0 1 0 0-1" stroke="'+c+'" stroke-width="2" fill="none"/>'}<path d="M20 20v-9M24 20v-11M28 20v-9" stroke="#8a3a2a" stroke-width="1.4"/></svg>`;}
+const UPS=()=>S.up||(S.up={p:0,c:0,b:0,u:0});
+function renderDon(){const U=UPS();
+  const card=(k,t)=>{const [nm,cost,desc]=UPG[k].tiers[t],cur=U[k]||0;let lbl,cls='btn sm',dis='disabled',note='';
+    if(t<=cur){lbl=t===cur?'Installed':'Done';}else if(t===cur+1){if(S.karma>=cost){lbl=`Donate · ${cost}`;cls+=' pri';dis='';}else lbl=`${cost} karma`;}
+    else{lbl=`🔒 ${cost}`;note=` Locked until you donate ${UPG[k].tiers[t-1][0].toLowerCase()}.`;}
+    return `<div class="item${t<=cur?' own':''}${t>cur+1?' locked':''}">${upIcon(k,t)}<div><b>${nm}</b><span>${desc}${note}</span></div><button class="${cls}" data-k="${k}" data-t="${t}" ${dis}>${lbl}</button></div>`;};
+  body.innerHTML=offTabs()+`<p class="lead">Donate karma to beautify the Prayer Hall. Each upgrade unlocks the next, one tier at a time, and every donation adds to your 功德 merit.</p>`+
+    Object.keys(UPG).map(k=>`<h3 class="sh">${UPG[k].zh} ${UPG[k].name}</h3><div class="shop">${UPG[k].tiers.map((_,t)=>card(k,t)).join('')}</div>`).join('');
+  body.querySelectorAll('.item button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=+b.dataset.t;if(t===4&&k==='p')return donorForm();donate(k,t);});}
+function donorForm(){const cost=UPG.p.tiers[4][1];
+  body.innerHTML=offTabs()+`<div class="donor"><div style="width:72px">${upIcon('p',4)}</div><h3 class="sh">Golden dragon pillars</h3>
+  <p class="lead">Golden dragons will coil up every pillar in the hall. Whose name should be carved on the donor plaques? Anyone who inspects a pillar will see it.</p>
+  <label class="fld"><span>Name on the plaques</span><input id="donName" maxlength="16" autocomplete="off" value="${(S.name||'').replace(/"/g,'&quot;')}"></label>
+  <div class="row"><button class="btn" id="donBack">Back</button><button class="btn pri" id="donGo">Donate · ${cost}</button></div></div>`;
+  const inp=$('#donName');body.querySelectorAll('.otab').forEach(b=>b.onclick=()=>{offTab=b.dataset.t;renderOffer();});
+  $('#donBack').onclick=()=>renderOffer();$('#donGo').onclick=()=>{const nm=inp.value.trim();if(!nm){inp.focus();toast('Enter a name for the plaques',1600,true);return;}donate('p',4,nm);};
+  inp.onkeydown=e=>{if(e.key==='Enter')$('#donGo').click();};}
+function donate(k,t,name){const U=UPS(),cost=UPG[k].tiers[t][1];if((U[k]||0)!==t-1||S.karma<cost)return;
+  S.karma-=cost;U[k]=t;S.merit=(S.merit||0)+cost;if(name)S.pDonor={name:name.slice(0,16),day:TODAY};save();renderHUD();W3?.applyUp?.();sfx('bell',131);
+  toast(k==='p'&&t===4?`Golden dragons now coil up the pillars. 功德主 ${name}. 功德無量!`:`${UPG[k].zh} upgraded: ${UPG[k].tiers[t][0]}. 功德無量!`,3400,true);offTab='don';renderOffer();}
+function renderOff(){if(!S.inv)S.inv={};
   const card=o=>`<div class="item">${OFFICON[o[0]]}<div><b>${o[1]}</b><span>${o[4]} You have ${S.inv[o[0]]||0}.</span></div><button class="btn sm${S.karma>=o[2]?' pri':''}" data-id="${o[0]}" ${S.karma>=o[2]?'':'disabled'}>${S.karma>=o[2]?`Buy · ${o[2]}`:`${o[2]} karma`}</button></div>`;
-  body.innerHTML=`<p class="lead">A volunteer smiles behind the counter. Buy offerings with your karma, then light incense at the great urn and place candles on the stands beside the altar.</p>
+  body.innerHTML=offTabs()+`<p class="lead">A volunteer smiles behind the counter. Buy offerings with your karma, then light incense at the great urn and place candles on the stands beside the altar.</p>
   <h3 class="sh">Incense</h3><div class="shop">${OFFERINGS.filter(o=>o[3]==='inc').map(card).join('')}</div><h3 class="sh">Candles</h3><div class="shop">${OFFERINGS.filter(o=>o[3]!=='inc').map(card).join('')}</div>`;
   body.querySelectorAll('.item button').forEach(b=>b.onclick=()=>{const o=OFFERINGS.find(q=>q[0]===b.dataset.id);if(S.karma<o[2])return;S.karma-=o[2];S.inv[o[0]]=(S.inv[o[0]]||0)+1;save();renderHUD();sfx('good');renderOffer();});}
+
 function openShop(){if(!ov.hidden&&curId!=='shop')return;W3?.placing()&&W3.cancelPlace();G?.stop?.();G=null;curId='shop';$('#ovTitle').textContent='Temple Shop';ov.hidden=false;W3?.clearNear();W3?.stop();renderShop();}
 function renderShop(){
   api.stat(`${S.karma} karma`);
