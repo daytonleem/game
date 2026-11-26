@@ -1280,6 +1280,27 @@ skin:std({color:0xe2b48a,roughness:.65}),
   const dragonTex=(()=>{const c=C(128,512),g=c.getContext('2d');g.fillStyle='#8e1d16';g.fillRect(0,0,128,512);g.strokeStyle='#e8bf55';g.lineWidth=14;g.lineCap='round';g.beginPath();for(let y=40;y<=480;y+=6)g.lineTo(64+Math.sin(y/45)*34,y);g.stroke();
     g.lineWidth=3;g.strokeStyle='#8e1d16';for(let y=50;y<480;y+=12){const x=64+Math.sin(y/45)*34;g.beginPath();g.arc(x,y,5,0,Math.PI);g.stroke();}g.fillStyle='#e8bf55';g.beginPath();g.ellipse(64+Math.sin(40/45)*34,36,20,14,0,0,7);g.fill();
     g.fillStyle='#8e1d16';g.beginPath();g.arc(70,32,3,0,7);g.fill();[[20,120],[100,260],[24,380]].forEach(([x,y])=>{g.strokeStyle='#d7a842';g.lineWidth=3;g.beginPath();g.arc(x,y,9,0,Math.PI*1.5);g.stroke();});return T(c);})();
+  const dragonScaleT=(()=>{const c=C(128,64),g=c.getContext('2d');g.fillStyle='#c89432';g.fillRect(0,0,128,64);for(let y=0;y<64;y+=8)for(let x=(y/8)%2?0:8;x<128;x+=16){g.fillStyle='#e9c25a';g.beginPath();g.arc(x+8,y+8,7,Math.PI,0);g.fill();g.strokeStyle='#8a5c18';g.lineWidth=1.5;g.beginPath();g.arc(x+8,y+8,7,Math.PI,0);g.stroke();}const t=T(c,6,1);return t;})();
+  const dGold=std({map:dragonScaleT,metalness:.85,roughness:.32,emissive:0x2a1804}),dFin=std({color:0xd8402a,roughness:.5,side:THREE.DoubleSide}),dEye=std({color:0xff3a1a,emissive:0xff2a10,emissiveIntensity:1.5});
+  function makeDragon(){const g=new THREE.Group(),turns=2.6,R0=.088,y0=.1,y1=1.12,pts=[];
+    for(let i=0;i<=60;i++){const u=i/60,a=u*turns*Math.PI*2;pts.push(V3(Math.cos(a)*R0,y0+u*(y1-y0),Math.sin(a)*R0));}
+    const curve=new THREE.CatmullRomCurve3(pts),TS=120,RS=10,geo=new THREE.TubeGeometry(curve,TS,.026,RS,false),pa=geo.attributes.position;
+    for(let i=0;i<=TS;i++){const c0=curve.getPointAt(i/TS),u=i/TS,f=u<.15?.25+u/.15*.75:u>.9?1-(u-.9)*2.5:1;for(let j=0;j<=RS;j++){const k=i*(RS+1)+j;pa.setXYZ(k,c0.x+(pa.getX(k)-c0.x)*f,c0.y+(pa.getY(k)-c0.y)*f,c0.z+(pa.getZ(k)-c0.z)*f);}}
+    geo.computeVertexNormals();g.add(new THREE.Mesh(geo,dGold));
+    for(let i=8;i<TS-6;i+=6){const u=i/TS,c0=curve.getPointAt(u),tg=curve.getTangentAt(u),out=V3(c0.x,0,c0.z).normalize(),fin=new THREE.Mesh(new THREE.ConeGeometry(.012,.04,4),dFin);
+      fin.position.copy(c0).addScaledVector(out,.018).add(V3(0,.02,0));fin.lookAt(c0.clone().addScaledVector(out,.2).add(V3(0,.15,0)));fin.rotateX(Math.PI/2);g.add(fin);}
+    [.25,.45,.62,.8].forEach(u=>{const c0=curve.getPointAt(u),out=V3(c0.x,0,c0.z).normalize();for(const sd of[-1,1]){const cl=new THREE.Mesh(new THREE.SphereGeometry(.013,8,6),dGold);cl.position.copy(c0).addScaledVector(out,.02).add(V3(0,sd*.022,0));g.add(cl);
+      for(let k=-1;k<=1;k++){const tal=new THREE.Mesh(new THREE.ConeGeometry(.004,.016,5),std({color:0xf5ecd8}));tal.position.copy(cl.position).addScaledVector(out,.012).add(V3(0,sd*.006+k*.006,0));tal.lookAt(cl.position.clone().addScaledVector(out,.1));tal.rotateX(Math.PI/2);g.add(tal);}}});
+    const end=curve.getPointAt(1),tg=curve.getTangentAt(1),hd=new THREE.Group();hd.position.copy(end);hd.lookAt(end.clone().add(V3(tg.x*.3+end.x*3,.25,tg.z*.3+end.z*3)));g.add(hd);
+    const sk=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),dGold);sk.scale.set(.034,.03,.04);hd.add(sk);
+    const sn=new THREE.Mesh(new THREE.BoxGeometry(.036,.022,.05),dGold);sn.position.set(0,-.004,.045);hd.add(sn);const jw=new THREE.Mesh(new THREE.BoxGeometry(.03,.01,.045),dGold);jw.position.set(0,-.022,.038);jw.rotation.x=.35;hd.add(jw);
+    const tg2=new THREE.Mesh(new THREE.BoxGeometry(.008,.003,.04),std({color:0xd8402a}));tg2.position.set(0,-.017,.06);tg2.rotation.x=.2;hd.add(tg2);
+    const pearl=new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),std({color:0xfff6e0,emissive:0xffd890,emissiveIntensity:.6,roughness:.2}));pearl.position.set(0,-.012,.088);hd.add(pearl);
+    [-1,1].forEach(sd=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),dEye);e.position.set(sd*.018,.012,.02);hd.add(e);
+      const h=new THREE.Mesh(new THREE.ConeGeometry(.006,.05,6),std({color:0xf5ecd8,roughness:.4}));h.position.set(sd*.014,.03,-.012);h.rotation.set(-.9,0,sd*.35);hd.add(h);
+      const wc=new THREE.CatmullRomCurve3([V3(sd*.014,-.004,.065),V3(sd*.05,.0,.07),V3(sd*.08,-.02,.04),V3(sd*.1,-.05,.02)]);hd.add(new THREE.Mesh(new THREE.TubeGeometry(wc,10,.0022,4,false),std({color:0xf0d070,metalness:.6,roughness:.4})));
+      const mane=new THREE.Mesh(new THREE.ConeGeometry(.012,.045,4),dFin);mane.position.set(sd*.022,.008,-.02);mane.rotation.set(-1.4,0,sd*.6);hd.add(mane);});
+    g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});return g;}
   const flame=(par,x,y,z,s)=>{const f=mesh(new THREE.ConeGeometry(.03*s,.11*s,10),M.flame,x,y+.05*s,z,par,false,false);const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.8}));gl.position.set(x,y+.05*s,z);gl.scale.setScalar(.38*s);par.add(gl);FLAMES.push({f,gl,ph:R()*6});};
   const ember=std({color:0xff6a20,emissive:0xff5a10,emissiveIntensity:2});
   function sticks(x,z,h,r,col,n,spread){for(let i=0;i<n;i++){const a=i/n*Math.PI*2,ox=Math.cos(a)*spread,oz=Math.sin(a)*spread;const st=mesh(cyl(r,r,h,6),std({color:col,roughness:.9}),x+ox,BT.y+h/2,z+oz,offerG,false,false);st.rotation.set(oz*.6,0,-ox*.6);
@@ -1290,7 +1311,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
     mesh(cyl(.035*s,.035*s,(big?.3:.06)*s,12),std({color:0xfff6e8,roughness:.6}),x,y+(big?.15:.05)*s,z,offerG,false,false);flame(offerG,x,y+(big?.3:.08)*s,z,big?2.6:1);}
   function ensureDay(){if(!S.offer||S.offer.day!==TODAY)S.offer={day:TODAY,inc:[],can:[[],[]],big:[]};if(!S.inv)S.inv={};}
   function drawOffers(){ensureDay();while(offerG.children.length)offerG.remove(offerG.children[0]);FLAMES=[];HSRC=[];
-    const o=S.offer;let ring=0,ctr=0;o.inc.forEach(id=>{if(id==='inc_l'){const px=[0,-.24,.24][ctr++%3];const st=mesh(cyl(.05,.05,1.3,12),std({map:dragonTex,roughness:.6}),px,BT.y+.65,BT.z,offerG,false,false);mesh(cyl(.06,.06,.06,12),M.gold,px,BT.y+.05,BT.z,offerG,false,false);mesh(new THREE.SphereGeometry(.05,8,6),ember,px,BT.y+1.3,BT.z,offerG,false,false);HSRC.push(V3(px,BT.y+1.35,BT.z));HSRC.push(V3(px,BT.y+1.35,BT.z));}
+    const o=S.offer;let ring=0,ctr=0;o.inc.forEach(id=>{if(id==='inc_l'){const px=[0,-.24,.24][ctr++%3];const st=mesh(cyl(.05,.05,1.3,12),std({map:dragonTex,roughness:.6}),px,BT.y+.65,BT.z,offerG,false,false);mesh(cyl(.06,.06,.06,12),M.gold,px,BT.y+.05,BT.z,offerG,false,false);mesh(new THREE.SphereGeometry(.05,8,6),ember,px,BT.y+1.3,BT.z,offerG,false,false);{const dr=makeDragon();dr.position.set(px,BT.y,BT.z);dr.rotation.y=Math.PI*.5+ctr;offerG.add(dr);}HSRC.push(V3(px,BT.y+1.35,BT.z));HSRC.push(V3(px,BT.y+1.35,BT.z));}
       else{const a=ring++/12*Math.PI*2;sticks(BT.x+Math.cos(a)*.52,BT.z+Math.sin(a)*.52,id==='inc_s'?.4:.62,id==='inc_s'?.006:.011,id==='inc_s'?0x8a3a2a:0x9a4a1a,3,.03);}});
     o.can.forEach((list,si)=>list.forEach((id,i)=>{const x=(si?3.3:-3.3)+[-.68,-.34,0,.34,.68][i%5],y=i<5?.955:1.415,z=-11.8+(i<5?.05:-.1);if(id==='can_l')lotus(x,y,z,1,false);else cupCandle(x,y,z);}));
     o.big.forEach((id,i)=>{const [x,z]=[[-2.1,-9.9],[2.1,-9.9],[-4.4,-10.2],[4.4,-10.2]][i];lotus(x,0,z,4.2,true);});}
@@ -1309,9 +1330,10 @@ skin:std({color:0xe2b48a,roughness:.65}),
     bow(()=>{ensureDay();S.inv[id]--;if(o[3]==='inc')S.offer.inc.push(id);else if(o[3]==='big')S.offer.big.push(id);else S.offer.can[side||0].push(id);trim();S.merit=(S.merit||0)+o[2];save();drawOffers();updMerit();
       sfx(o[3]==='inc'?'chime':'good');toast(`${o[1]} offered. ${rnd(BLESS)}`,3200,true);});}
   function arrive(id){if(id==='hall')enterHall();else openGame(id);}
-  function enterHall(){if(IN)return;fade.classList.add('on');setTimeout(()=>{IN=true;exitCloseNow();hidePet();scene.remove(player);hs.add(player);Object.assign(HP,{x:0,z:1.8,tx:0,tz:1.8,after:null,bowT:null,face:-Math.PI/2,ry:Math.PI});body.rotation.x=0;
-      dog.visible=false;stage.classList.add('inhall');$('#hallbar').hidden=false;updMerit();drawOffers();prompt.hidden=true;near=null;keys.clear();sfx('bell',174.6);toast('大殿 Prayer Hall. Tap the 供品 counter to buy offerings.',3200,true);setTimeout(()=>fade.classList.remove('on'),80);},250);}
+  function enterHall(){if(IN)return;fade.classList.add('on');setTimeout(()=>{const bring=D.on&&dog.visible&&S.dogFollow!==false;IN=true;exitCloseNow();hidePet();scene.remove(player);hs.add(player);Object.assign(HP,{x:0,z:-.6,tx:0,tz:-.6,after:null,bowT:null,face:-Math.PI/2,ry:Math.PI});body.rotation.x=0;
+      if(bring){DIN=true;resetPose();scene.remove(dog);hs.add(dog);dog.visible=true;Object.assign(HD,{x:-.9,z:.5,face:-Math.PI/2,ry:Math.PI,walk:0});}else dog.visible=false;stage.classList.add('inhall');$('#hallbar').hidden=false;updMerit();drawOffers();prompt.hidden=true;near=null;keys.clear();sfx('bell',174.6);toast('大殿 Prayer Hall. Tap the 供品 counter to buy offerings.',3200,true);setTimeout(()=>fade.classList.remove('on'),80);},250);}
   function exitHall(){if(!IN)return;fade.classList.add('on');setTimeout(()=>{IN=false;hs.remove(player);scene.add(player);P.x=1.9;P.z=-1.5;P.path=[];P.pend=null;player.position.set(P.x,0,P.z);body.rotation.x=0;
+      if(DIN){DIN=false;hs.remove(dog);scene.add(dog);D.x=P.x+.9;D.z=P.z+.7;D.path=[];D.state='heel';D.t=4;resetPose();}
       stage.classList.remove('inhall');$('#hallbar').hidden=true;hallcard.hidden=true;refresh();setTimeout(()=>fade.classList.remove('on'),80);},250);}
   $('#hallBuy').onclick=()=>{hallcard.hidden=true;hallGo(2.9,-3.4,()=>openOffer(),0);};
   $('#hallExit').onclick=()=>{hallcard.hidden=true;hallGo(0,2.4,()=>exitHall());};
@@ -1325,8 +1347,21 @@ skin:std({color:0xe2b48a,roughness:.65}),
       if(a==='standL'||a==='standR')return hallGo(a==='standL'?-3.3:3.3,-10.4,()=>hallCard('can',a==='standL'?0:1),N);
       if(a==='buddha')return hallGo(0,-8.6,()=>bow(()=>toast(rnd(BLESS),2800,true)),N);}
     if(hray.ray.intersectPlane(plane,hitP))hallGo(hitP.x,hitP.z);}
+  let DIN=false;const HD={x:0,z:0,face:-Math.PI/2,ry:Math.PI,walk:0};
+  function updHallDog(dt,t){
+    const back=HP.face+Math.PI,tx=HP.x+Math.cos(back)*1.1+Math.cos(back+Math.PI/2)*.55,tz=HP.z+Math.sin(back)*1.1+Math.sin(back+Math.PI/2)*.55;
+    let gx=clamp(tx,-5.8,5.8),gz=clamp(tz,-10.5,2.8);if(gz<-1.5&&gz>-5.4&&gx>3.2)gx=3.2;
+    const dx=gx-HD.x,dz=gz-HD.z,d=Math.hypot(dx,dz);let moving=false;
+    if(d>.25){const st=Math.min(d,(d>3?6.5:3.8)*dt);HD.x+=dx/d*st;HD.z+=dz/d*st;HD.face=Math.atan2(dz,dx);moving=true;}else HD.face=Math.atan2(HP.z-HD.z,HP.x-HD.x);
+    const tr=Math.PI/2-HD.face;let dr=tr-HD.ry;dr=Math.atan2(Math.sin(dr),Math.cos(dr));HD.ry+=dr*Math.min(1,dt*10);HD.walk=moving?HD.walk+dt*(d>3?40:24):0;
+    dog.position.set(HD.x,moving?Math.abs(Math.sin(HD.walk))*.06:0,HD.z);dog.rotation.y=HD.ry;
+    dLegs.forEach((l,i)=>l.rotation.x=moving?Math.sin(HD.walk+(i%2?Math.PI:0)+(i>1?Math.PI/2:0))*.8:(i>1?-1.1:0));
+    dogB.rotation.set(moving?0:-.32,0,0);dogB.position.set(0,moving?0:-.04,moving?0:-.04);
+    dTail.rotation.y=Math.sin(t*(moving?14:20))*.5;const bowing=HP.bowT!=null;
+    dHead.rotation.set(bowing?.75:moving?0:.32,0,moving||bowing?0:Math.sin(t*1.3)*.2);tongue.visible=!bowing;dJaw.rotation.x=bowing?0:.15+Math.sin(t*9)*.05;}
   let hStep=0;
   function updHall(dt,t){
+    if(DIN)updHallDog(dt,t);
     hallCam.aspect=stage.clientWidth/stage.clientHeight;hallCam.updateProjectionMatrix();let moving=false;
     if(HP.bowT!=null){HP.bowT+=dt;const k=Math.min(1,HP.bowT/1.7);body.rotation.x=.55*Math.abs(Math.sin(k*Math.PI*2));arms.forEach(a=>a.rotation.x=-.5*Math.abs(Math.sin(k*Math.PI*2)));
       if(k>=1){HP.bowT=null;body.rotation.x=0;const cb=HP.bowCb;HP.bowCb=null;cb&&cb();}}
@@ -1344,7 +1379,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
 
   function refresh(){
     lanterns.forEach(l=>l.set(S.done.includes('lantern')));monkey.visible=!S.done.includes('monkey');rope.visible=!areaOpen(2);rope2.visible=!areaOpen(3);buildGrid();
-    {const on=ownedHas('pom')&&S.place.pom!=null&&!(PL&&PL.k==='pom');if(on&&!D.on){const q=posOf('pom');D.x=q.x+.6;D.z=q.z+.6;D.state='sit';D.t=2;D.path=[];}D.on=on;dog.visible=on&&!IN;if(!on)hidePet();}
+    {const on=ownedHas('pom')&&S.place.pom!=null&&!(PL&&PL.k==='pom');if(on&&!D.on){const q=posOf('pom');D.x=q.x+.6;D.z=q.z+.6;D.state='sit';D.t=2;D.path=[];}D.on=on;dog.visible=on&&(!IN||DIN);if(!on)hidePet();}
     Object.keys(DG).forEach(k=>{const on=ownedHas(k)&&S.place[k]!=null;WR[k].visible=on||(PL&&PL.k===k);if(on&&!(PL&&PL.k===k)){const q=posOf(k);WR[k].position.set(q.x,0,q.z);WR[k].rotation.y=q.r;}});gl.forEach(l=>l.set(true));calcDFP(PL&&PL.k);buildGrid();
     const rb=ROBES.find(r=>'robe-'+r[0]===S.robe)||ROBES[S.gender==='m'?1:0];M.robe.color.setHex(rb[3]);meLab.textContent=S.name||'You';
     LAB.forEach(L=>{const lock=!areaOpen(L.s.area||1),done=S.done.includes(L.s.id);L.e.className='lab'+(lock?' lock':done?' done':'');L.e.textContent=(done?'✓ ':'')+L.s.name;});
@@ -1438,7 +1473,7 @@ const OFFERINGS=[
 const OFFICON={
   inc_s:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><path d="M18 40l2-26M24 40V12M30 40l-2-26" stroke="#8a3a2a" stroke-width="2"/><circle cx="20" cy="14" r="2" fill="#ff7a2a"/><circle cx="24" cy="12" r="2" fill="#ff7a2a"/><circle cx="28" cy="14" r="2" fill="#ff7a2a"/><path d="M24 10c-3-3 3-5 0-8" stroke="#bbb" fill="none"/></svg>',
   inc_m:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><path d="M17 42l3-30M24 42V9M31 42l-3-30" stroke="#9a4a1a" stroke-width="3.5"/><circle cx="20" cy="12" r="2.6" fill="#ff7a2a"/><circle cx="24" cy="9" r="2.6" fill="#ff7a2a"/><circle cx="28" cy="12" r="2.6" fill="#ff7a2a"/></svg>',
-  inc_l:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><rect x="19" y="8" width="10" height="34" rx="3" fill="#8e1d16"/><path d="M24 12q6 5 0 10t0 10 0 8" stroke="#e8bf55" stroke-width="3" fill="none"/><circle cx="24" cy="8" r="3" fill="#ff7a2a"/><rect x="18" y="40" width="12" height="3" fill="#d7a842"/></svg>',
+  inc_l:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><rect x="20.5" y="7" width="7" height="35" rx="2" fill="#8e1d16"/><path d="M18 40c8-1 12-4 4-7s-7-6 3-8 8-5 0-7" stroke="#c89432" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M18 40c8-1 12-4 4-7s-7-6 3-8 8-5 0-7" stroke="#f0cf6a" stroke-width="1.6" fill="none" stroke-dasharray="2 2"/><path d="M25 18l7-4 3 2-2 3-6 1z" fill="#c89432"/><circle cx="31" cy="15.5" r="1" fill="#e2482b"/><path d="M29 13l-1-4M31 13l2-4" stroke="#f5ecd8" stroke-width="1.2"/><path d="M34 17q5 1 6 4M34 18q3 3 2 6" stroke="#f0cf6a" stroke-width=".8" fill="none"/><path d="M22 30l-3-2M27 22l3-2" stroke="#d8402a" stroke-width="2"/><circle cx="24" cy="7" r="2.5" fill="#ff7a2a"/><rect x="19" y="40" width="10" height="3" fill="#d7a842"/></svg>',
   can_c:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><path d="M16 24h16l-2 16H18z" fill="#dfe8ec" stroke="#b8c4ca"/><rect x="18" y="30" width="12" height="9" fill="#f6efe0"/><path d="M24 29c-3-4 0-9 0-11 0 2 3 7 0 11z" fill="#ffb43a"/></svg>',
   can_l:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><path d="M10 32q6-10 14-2 8-8 14 2-14 8-28 0z" fill="#f2a0b8"/><path d="M16 30q4-10 8-4 4-6 8 4-8 5-16 0z" fill="#fbe0e8"/><path d="M24 24c-3-4 0-9 0-11 0 2 3 7 0 11z" fill="#ffb43a"/></svg>',
   can_g:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><path d="M5 36q8-16 19-4 11-12 19 4-19 9-38 0z" fill="#f2a0b8"/><path d="M11 34q6-14 13-5 7-9 13 5-13 6-26 0z" fill="#fbe0e8"/><rect x="21" y="18" width="6" height="12" fill="#fff6e8"/><path d="M24 17c-4-5 0-11 0-13 0 2 4 8 0 13z" fill="#ffb43a"/></svg>'};
