@@ -316,7 +316,7 @@ function load(d){
 function save(){try{localStorage.setItem('karmaTemple',JSON.stringify(S));}catch(e){}}
 
 /* =========================================================
-   Sound: generative koto music, wind, temple bells, effects
+   Sound: generative guzheng music, wind, temple bells, effects
    ========================================================= */
 const AU={};
 function ac(){
@@ -372,20 +372,50 @@ function ambience(){
   const lp=x.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;const g=x.createGain();g.gain.value=.03;
   const lfo=x.createOscillator();lfo.frequency.value=.06;const lg=x.createGain();lg.gain.value=.022;lfo.connect(lg);lg.connect(g.gain);
   s.connect(lp);lp.connect(g);g.connect(AU.fx);s.start();lfo.start();
-  AU.next=x.currentTime+.6;AU.deg=6;AU.drone=x.currentTime+4;
+  AU.next=x.currentTime+1;AU.deg=5;AU.drone=x.currentTime+4;AU.gliss=x.currentTime+8;AU.tbell=x.currentTime+12;AU.ph=0;
   setInterval(()=>{
     if(!AU.ctx||S.sound!==0||document.hidden)return;
     const now=AU.ctx.currentTime;if(AU.next<now)AU.next=now+.1;
-    while(AU.next<now+.5){
-      const n=SCALE.length;AU.deg=clamp(AU.deg+rnd([-2,-1,-1,1,1,2,0,-3,3]),0,n*3-1);
-      const f=SCALE[AU.deg%n]*Math.pow(2,Math.floor(AU.deg/n));
-      pluck(f,AU.next,.15,AU.mus);
-      if(Math.random()<.18){const d2=Math.max(0,AU.deg-2);pluck(SCALE[d2%n]*Math.pow(2,Math.floor(d2/n)),AU.next+.03,.08,AU.mus);}
-      AU.next+=rnd([.45,.45,.9,.9,.9,1.35,1.8,2.7]);
+    while(AU.next<now+.6){
+      const t=AU.next,n=ZS.length;
+      // glissando sweep (刮奏) opening a phrase
+      if(t>AU.gliss){const up=Math.random()<.7,st=up?2:12;for(let k=0;k<10;k++){const d=up?st+k:st-k;zheng(zf(d),t+k*.055,.06+k*.004*(up?1:-.2),AU.mus);}
+        AU.deg=up?12:3;zheng(zf(AU.deg),t+.62,.15,AU.mus,{vib:1});AU.next=t+3.2;AU.gliss=t+40+Math.random()*30;AU.ph=0;continue;}
+      AU.deg=clamp(AU.deg+rnd([-2,-1,-1,1,1,2,0,-3,3]),2,n*3-2);
+      const f=zf(AU.deg),r=Math.random(),o={};
+      if(r<.2)o.up=zf(AU.deg+1)/f;            // 按音: press the string up to the next note
+      else if(r<.32)o.down=f/zf(AU.deg-1);        // pre-pressed, released downward
+      else if(r<.62)o.vib=1;                      // 揉弦 vibrato
+      zheng(f,t,.17,AU.mus,o);
+      if(AU.ph%4===0)zheng(zf(Math.max(0,AU.deg-5-(AU.deg%5))),t,.1,AU.mus,{vib:1}); // left-hand bass
+      if(Math.random()<.12)zheng(zf(AU.deg+5),t+.12,.07,AU.mus);              // octave answer
+      if(Math.random()<.07){for(let k=1;k<10;k++)zheng(f,t+k*.075,.05*Math.sin(k/10*Math.PI)+.015,AU.mus,{short:1});} // 摇指 tremolo
+      AU.ph++;
+      AU.next+=rnd([1.1,1.1,1.65,1.65,2.2,2.2,3.3])+(AU.ph%8===0?2.5:0);
     }
-    if(now>AU.drone){osc(73.42,'sine',now,7,.06,AU.mus,2.5);osc(110,'sine',now+.4,6,.03,AU.mus,2.5);AU.drone=now+14+Math.random()*10;}
+    if(now>AU.tbell){templeBellTo(rnd([98,110,146.83]),now+.05,.16,AU.mus);AU.tbell=now+22+Math.random()*18;}
+    if(now>AU.drone){osc(73.42,'sine',now,8,.05,AU.mus,3);osc(110,'sine',now+.4,7,.025,AU.mus,3);AU.drone=now+16+Math.random()*10;}
   },150);
 }
+// Guzheng: Karplus-Strong plucked string buffers, re-pitched with playbackRate for bends and vibrato
+const ZS=[146.83,164.81,185,220,246.94];const zf=d=>{d=Math.max(0,d);return ZS[d%5]*Math.pow(2,Math.floor(d/5));};
+const ZB={};
+function zbuf(f){const key=Math.round(f*10);if(ZB[key])return ZB[key];const x=AU.ctx,sr=x.sampleRate,len=sr*4|0,b=x.createBuffer(1,len,sr),d=b.getChannelData(0);
+  const N=Math.max(2,Math.round(sr/f)),line=new Float32Array(N);let p=0;
+  for(let i=0;i<N;i++){p=p*.55+(Math.random()*2-1)*.45;line[i]=p;}
+  const dec=Math.pow(.001,1/(sr*Math.min(4,3.2*Math.pow(220/f,.35))));let idx=0,prev=0;
+  for(let i=0;i<len;i++){const cur=line[idx],nx=line[(idx+1)%N],v=(cur*.62+nx*.38)*dec;line[idx]=v;d[i]=cur+(cur-prev)*.25;prev=cur;idx=(idx+1)%N;}
+  let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(d[i]));for(let i=0;i<len;i++)d[i]/=pk||1;
+  return ZB[key]=b;}
+function zheng(f,t,vol,dest,o){o=o||{};const x=AU.ctx,s=x.createBufferSource(),g=x.createGain(),bp=x.createBiquadFilter();
+  s.buffer=zbuf(f);bp.type='peaking';bp.frequency.value=2600;bp.Q.value=1.2;bp.gain.value=5;
+  const dur=o.short?.5:3.8,pr=s.playbackRate;
+  if(o.up){pr.setValueAtTime(1,t);pr.setValueAtTime(1,t+.3);pr.linearRampToValueAtTime(o.up,t+.6);pr.setValueAtTime(o.up,t+1.3);pr.linearRampToValueAtTime(1,t+1.7);}
+  else if(o.down){pr.setValueAtTime(o.down,t);pr.setValueAtTime(o.down,t+.28);pr.linearRampToValueAtTime(1,t+.65);}
+  else if(o.vib){const c=new Float32Array(40);for(let k=0;k<40;k++){const a=Math.min(1,k/12);c[k]=1+Math.sin(k/40*2.6*Math.PI*2*1.5)*.009*a;}pr.setValueAtTime(1,t+.4);pr.setValueCurveAtTime(c,t+.45,2.6);}
+  g.gain.setValueAtTime(vol,t);g.gain.setTargetAtTime(0,t+dur*.8,.25);
+  s.connect(bp);bp.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+1);}
+function templeBellTo(f,t,vol,D){[[1,1,7],[2,.4,5],[2.76,.28,3.5],[5.4,.12,2.2]].forEach(([r,a,d])=>osc(f*r,'sine',t,d,vol*a,D,.006));osc(f*1.006,'sine',t,7.5,vol*.5,D,.03);}
 $('#snd').onclick=()=>{S.sound=(S.sound+1)%3;save();unlockAudio();applySound();if(S.sound!==2)sfx('good');toast(['Music and sound on','Sound effects only','Sound off'][S.sound],1400,true);};
 function silentWav(){const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i);};
   w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
