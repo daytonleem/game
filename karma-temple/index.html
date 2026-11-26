@@ -70,6 +70,9 @@ h1{font:800 clamp(19px,5.4vw,24px)/1.05 "Shippori Mincho",serif;margin:0;letter-
 #hallbar .btn{background:rgba(245,237,220,.94);padding:0 12px}
 #hallbar .pill{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #hallBuy{background:var(--gold)!important;border-color:var(--gold)!important}
+#hallcard .pet-in{max-height:64vh;overflow:auto}
+.hin{flex:1 1 100%;font:16px "Zen Maru Gothic",sans-serif;padding:11px 12px;border:2px solid #cbbd9f;border-radius:12px;background:#fffdf7;color:var(--ink);min-width:0}
+.hin:focus{outline:none;border-color:var(--red)}
 #hallcard{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;padding:0 12px;z-index:3}
 .offbtn{display:grid;justify-items:center;gap:2px;width:calc(33.3% - 6px);min-width:0;border:2px solid #d8cbb0;background:#fbf6ea;border-radius:14px;padding:6px 4px;font-size:12px;line-height:1.2}
 .offbtn svg{width:40px;height:40px}
@@ -1273,7 +1276,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
     mesh(new THREE.LatheGeometry(v2([[0,.66],[.18,.66],[.19,.9],[.13,1.08],[0,1.12]]),18),std({color:0xf7f5ef,roughness:.85}),0,0,0,v);mesh(new THREE.LatheGeometry(v2([[.19,.64],[.2,.84],[.16,1]]),18,.4,Math.PI*2-.8),std({color:0x23232a,side:THREE.DoubleSide}),0,0,0,v);
     mesh(new THREE.SphereGeometry(.14,16,12),M.skin,0,1.27,0,v);mesh(new THREE.SphereGeometry(.15,16,12),std({color:0x2a2420,roughness:.6}),0,1.31,-.03,v).scale.set(1,.9,1);}
   const HHIT=[];const hhit=(act,x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial());m.position.set(x,y,z);m.visible=false;m.userData.act=act;hs.add(m);HHIT.push(m);};
-  hhit('counter',4.3,1.3,-3.4,1.8,2.6,3.3);hhit('burner',0,.9,-10.9,2,1.8,2);hhit('standL',-3.3,1,-11.8,2.1,2,1);hhit('standR',3.3,1,-11.8,2.1,2,1);hhit('buddha',0,4,-17.5,7,8,4);hhit('door',0,2.2,4.6,4,4.4,.6);
+  hhit('counter',4.3,1.3,-3.4,1.8,2.6,3.3);hhit('burner',0,.9,-10.9,2,1.8,2);hhit('standL',-3.3,1,-11.8,2.1,2,1);hhit('standR',3.3,1,-11.8,2.1,2,1);hhit('buddha',0,4,-17.5,7,8,4);hhit('door',0,2.2,4.6,4,4.4,.6);hhit('poe',-4.3,1,-3.4,1.4,2,2.6);hhit('chart',-6.1,1.5,-8.2,.9,2.6,1.7);hhit('tower',5.5,1.8,-13.4,2.4,3.8,2.4);
   // offerings drawn from today's list
   const offerG=grp(0,0,0,hs);let FLAMES=[],HSRC=[];const glowT=T(spriteC('#ffc860',false));
   const hsmoke=[...Array(28)].map((_,i)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx.smoke,transparent:true,depthWrite:false,opacity:0}));sp.userData.life=i/28*3;sp.userData.src=i;hs.add(sp);return sp;});
@@ -1317,7 +1320,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
     o.big.forEach((id,i)=>{const [x,z]=[[-2.1,-9.9],[2.1,-9.9],[-4.4,-10.2],[4.4,-10.2]][i];lotus(x,0,z,4.2,true);});}
   function trim(){const o=S.offer,dr=o.inc.filter(i=>i==='inc_l'),ot=o.inc.filter(i=>i!=='inc_l');o.inc=[...dr.slice(-3),...ot.slice(-12)];o.can=o.can.map(l=>l.slice(-10));o.big=o.big.slice(-4);}
   const HP={x:0,z:1.6,tx:0,tz:1.6,after:null,faceTo:null,face:-Math.PI/2,ry:Math.PI,walk:0,bowT:null,bowCb:null};
-  function hallGo(x,z,after,faceTo){if(HP.bowT!=null)return;let tx=clamp(x,-5.8,5.8),tz=clamp(z,-10.5,2.6);if(tz<-1.5&&tz>-5.4&&tx>3.2)tx=3.2;HP.tx=tx;HP.tz=tz;HP.after=after||null;HP.faceTo=faceTo==null?null:faceTo;}
+  function hallGo(x,z,after,faceTo){if(HP.bowT!=null||HP.prayT!=null||(POE&&!POE.done))return;let tx=clamp(x,-5.8,5.8),tz=clamp(z,Math.abs(tx)>4.4?-12.6:-10.5,2.6);if(tz<-1.5&&tz>-5.4&&tx>3.2)tx=3.2;HP.tx=tx;HP.tz=tz;HP.after=after||null;HP.faceTo=faceTo==null?null:faceTo;}
   function bow(cb){HP.bowT=0;HP.bowCb=cb;sfx('bell',196);}
   const hallcard=$('#hallcard');const BLESS=['May your heart be at peace.','The Buddha smiles upon your offering.','Merit grows like a lotus rising from the mud.','May all beings be happy and free from suffering.','Your kindness returns to you a hundredfold.','May wisdom light your path like this flame.'];
   let meritTxt='';function updMerit(){const tx_=`功德 ${S.merit||0} · ${S.karma} karma`;if(tx_!==meritTxt){meritTxt=tx_;$('#meritPill').textContent=tx_;}}
@@ -1331,22 +1334,123 @@ skin:std({color:0xe2b48a,roughness:.65}),
       sfx(o[3]==='inc'?'chime':'good');toast(`${o[1]} offered. ${rnd(BLESS)}`,3200,true);});}
   function arrive(id){if(id==='hall')enterHall();else openGame(id);}
   function enterHall(){if(IN)return;fade.classList.add('on');setTimeout(()=>{const bring=D.on&&dog.visible&&S.dogFollow!==false;IN=true;exitCloseNow();hidePet();scene.remove(player);hs.add(player);Object.assign(HP,{x:0,z:-.6,tx:0,tz:-.6,after:null,bowT:null,face:-Math.PI/2,ry:Math.PI});body.rotation.x=0;
-      if(bring){DIN=true;resetPose();scene.remove(dog);hs.add(dog);dog.visible=true;Object.assign(HD,{x:-.9,z:.5,face:-Math.PI/2,ry:Math.PI,walk:0});}else dog.visible=false;stage.classList.add('inhall');$('#hallbar').hidden=false;updMerit();drawOffers();prompt.hidden=true;near=null;keys.clear();sfx('bell',174.6);toast('大殿 Prayer Hall. Tap the 供品 counter to buy offerings.',3200,true);setTimeout(()=>fade.classList.remove('on'),80);},250);}
-  function exitHall(){if(!IN)return;fade.classList.add('on');setTimeout(()=>{IN=false;hs.remove(player);scene.add(player);P.x=1.9;P.z=-1.5;P.path=[];P.pend=null;player.position.set(P.x,0,P.z);body.rotation.x=0;
+      if(bring){DIN=true;resetPose();scene.remove(dog);hs.add(dog);dog.visible=true;Object.assign(HD,{x:-.9,z:.5,face:-Math.PI/2,ry:Math.PI,walk:0});}else dog.visible=false;stage.classList.add('inhall');$('#hallbar').hidden=false;updMerit();drawOffers();drawTower();endPoe();HP.prayT=null;prompt.hidden=true;near=null;keys.clear();sfx('bell',174.6);toast('大殿 Prayer Hall. Tap the 供品 counter to buy offerings.',3200,true);setTimeout(()=>fade.classList.remove('on'),80);},250);}
+  function exitHall(){if(!IN)return;fade.classList.add('on');setTimeout(()=>{IN=false;endPoe();HP.prayT=null;body.position.y=0;arms.forEach(a=>a.rotation.set(0,0,0));hs.remove(player);scene.add(player);P.x=1.9;P.z=-1.5;P.path=[];P.pend=null;player.position.set(P.x,0,P.z);body.rotation.x=0;
       if(DIN){DIN=false;hs.remove(dog);scene.add(dog);D.x=P.x+.9;D.z=P.z+.7;D.path=[];D.state='heel';D.t=4;resetPose();}
       stage.classList.remove('inhall');$('#hallbar').hidden=true;hallcard.hidden=true;refresh();setTimeout(()=>fade.classList.remove('on'),80);},250);}
   $('#hallBuy').onclick=()=>{hallcard.hidden=true;hallGo(2.9,-3.4,()=>openOffer(),0);};
   $('#hallExit').onclick=()=>{hallcard.hidden=true;hallGo(0,2.4,()=>exitHall());};
   const hray=new THREE.Raycaster();
-  function hallTap(cx,cy){if(HP.bowT!=null)return;const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);hray.setFromCamera(ndc,hallCam);
+  function hallTap(cx,cy){if(HP.bowT!=null||HP.prayT!=null||(POE&&!POE.done))return;if(POE)endPoe();const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);hray.setFromCamera(ndc,hallCam);
     const h=hray.intersectObjects(HHIT)[0];hallcard.hidden=true;const N=-Math.PI/2;
     if(h){const a=h.object.userData.act;
       if(a==='door')return hallGo(0,2.4,()=>exitHall());
       if(a==='counter')return hallGo(2.9,-3.4,()=>openOffer(),0);
       if(a==='burner')return hallGo(0,-9.5,()=>hallCard('inc'),N);
       if(a==='standL'||a==='standR')return hallGo(a==='standL'?-3.3:3.3,-10.4,()=>hallCard('can',a==='standL'?0:1),N);
-      if(a==='buddha')return hallGo(0,-8.6,()=>bow(()=>toast(rnd(BLESS),2800,true)),N);}
+      if(a==='buddha'){let best=CUSH[0],bd=1e9;CUSH.forEach(c=>{const d=Math.hypot(c[0]-HP.x,c[1]-HP.z);if(d<bd){bd=d;best=c;}});return hallGo(best[0],best[1],()=>pray(),N);}
+      if(a==='poe')return hallGo(-3.3,-3.4,()=>poeCard(),Math.PI);
+      if(a==='chart')return hallGo(-5.0,-8.2,()=>{chartCard();if(S.bday)showChart(S.bday);},Math.PI);
+      if(a==='tower')return hallGo(4.5,-11.9,()=>towerCard(),Math.atan2(-1.5,1));}
     if(hray.ray.intersectPlane(plane,hitP))hallGo(hitP.x,hitP.z);}
+  /* kneeling prayer on a cushion: kneel, palms together, three bows, rise */
+  const CUSH=[];for(const z of[-6.4,-7.8])for(let x=-2.4;x<=2.41;x+=1.2)CUSH.push([x,z]);
+  const kneelG=grp(0,0,0,player);kneelG.visible=false;{const lg=mesh(new THREE.SphereGeometry(1,16,12),M.robe,0,.11,-.12,kneelG,false);lg.scale.set(.24,.12,.3);[-1,1].forEach(sd=>{const ft=mesh(new THREE.BoxGeometry(.08,.05,.16),std({color:0x141416,roughness:.5}),sd*.08,.04,-.36,kneelG,false);ft.rotation.x=-.5;});}
+  function pray(){HP.prayT=0;HP.prayBows=0;sfx('bell',174.6);}
+  function updPray(dt){HP.prayT+=dt;const T=HP.prayT;const knee=T<.7?T/.7:T>5.3?Math.max(0,1-(T-5.3)/.6):1;const palms=T<.6?0:T>5.1?Math.max(0,1-(T-5.1)/.4):Math.min(1,(T-.6)/.4);
+    let bowA=0;if(T>1.2&&T<4.8){const bt=(T-1.2)%1.2;bowA=.62*Math.sin(Math.min(1,bt/1.0)*Math.PI);const n=Math.floor((T-1.2)/1.2);if(n>=HP.prayBows&&bt>.45){HP.prayBows=n+1;sfx('bell',n===2?131:174.6);}}
+    body.position.y=-.42*knee;body.rotation.x=bowA+.08*knee;kneelG.visible=knee>.3;kneelG.scale.set(1,Math.max(.01,knee),1);
+    arms.forEach((a,i)=>{const sd=i?1:-1;a.rotation.set(-1.25*palms,0,-sd*.5*palms);});
+    if(T>6){HP.prayT=null;kneelG.visible=false;body.position.y=0;body.rotation.x=0;arms.forEach(a=>a.rotation.set(0,0,0));S.merit=(S.merit||0)+1;save();updMerit();toast(`You kneel and bow three times before the Buddha. ${rnd(BLESS)}`,3400,true);}}
+
+  /* 擲筊 moon blocks: a table by the entrance, thrown before the Buddha */
+  const poeM=std({color:0xc4281c,roughness:.3,metalness:.05});
+  const poeGeo=(()=>{const sh=new THREE.Shape();sh.absarc(0,0,.1,-.12*Math.PI,1.12*Math.PI,false);sh.absarc(0,-.035,.082,1.09*Math.PI,-.09*Math.PI,true);sh.closePath();
+    const g=new THREE.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:true,bevelThickness:.008,bevelSize:.007,bevelSegments:3,curveSegments:28}),pa=g.attributes.position;
+    for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i);if(z>.015){const r=Math.hypot(x,y+.02),f=Math.max(0,1-((r-.088)/.032)**2);pa.setZ(i,z+.032*f);}}
+    g.computeVertexNormals();g.center();g.rotateX(-Math.PI/2);return g;})();
+  {const g=grp(-4.3,0,-3.4,hs);mesh(bx(1,.85,2.2,1.5),M.lacquer,0,.42,0,g);mesh(bx(1.15,.07,2.35,1.5),M.gold,0,.88,0,g);mesh(bx(.7,.03,.55,1),M.woodDark,-.05,.93,-.45,g);
+    [[-.14,-.55],[.12,-.55],[-.14,-.32],[.12,-.32]].forEach(([x,z],i)=>{const b=mesh(poeGeo,poeM,x,.97,z,g);b.rotation.set(i%2?Math.PI:0,i*.7,0);b.scale.setScalar(1.25);});
+    mesh(cyl(.12,.1,.32,14),M.bamboo,0,1.06,.45,g);for(let i=0;i<16;i++){const st=mesh(new THREE.BoxGeometry(.012,.5,.004),M.woodLight,Math.cos(i)*.06,1.3,.45+Math.sin(i)*.06,g);st.rotation.set(Math.sin(i)*.15,0,Math.cos(i)*.15);}
+    mesh(cyl(.03,.03,1,6),M.woodDark,.3,1.4,0,g);const sgn=plaque('擲筊',1.1,.45,false);sgn.position.set(.34,1.85,0);sgn.rotation.y=Math.PI/2;g.add(sgn);}
+  let POE=null;const poeBlocks=[0,1].map(()=>{const m=mesh(poeGeo,poeM,0,0,0,hs);m.visible=false;m.scale.setScalar(2.3);return m;});
+  const camPosT=V3(0,4.4,4.3),camLookT=V3(0,3.1,-11),camLook=V3(0,3.1,-11);
+  function poeCard(q){hallcard.hidden=false;$('#hcTitle').textContent='擲筊 Moon blocks';
+    $('#hcMsg').textContent='Ask the Buddha a yes or no question, then throw the two red moon blocks. Each throw costs 5 karma.';
+    $('#hcRow').innerHTML=`<input class="hin" id="poeQ" maxlength="60" placeholder="Type your question" autocomplete="off"><button class="btn pri" id="poeGo">Throw · 5 karma</button><button class="btn sm" id="hcClose">Close</button>`;
+    if(q)$('#poeQ').value=q;$('#hcClose').onclick=()=>hallcard.hidden=true;
+    $('#poeGo').onclick=()=>{const qq=$('#poeQ').value.trim();if(!qq){$('#hcMsg').textContent='Please type your question first.';return;}if(S.karma<5){$('#hcMsg').textContent='You need 5 karma to throw.';return;}
+      S.karma-=5;save();renderHUD();hallcard.hidden=true;hallGo(0,-8.6,()=>bow(()=>throwPoe(qq)),-Math.PI/2);};}
+  function throwPoe(q){const r=Math.random(),res=r<.5?'yes':r<.75?'laugh':'no',ups=res==='yes'?[0,1]:res==='laugh'?[1,1]:[0,0],f=HP.face,fx=Math.cos(f),fz=Math.sin(f);
+    POE={q,res,t:0,done:false,blocks:poeBlocks.map((m,i)=>{const sd=i?1:-1;m.visible=true;m.position.set(HP.x+fx*.35-fz*sd*.12,1.15,HP.z+fz*.35+fx*sd*.12);m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
+      return{m,v:V3(fx*.95-fz*sd*.3,2+Math.random()*.3,fz*.95+fx*sd*.3),w:V3(9+Math.random()*6,Math.random()*4,6+Math.random()*5),landed:0,fin:ups[i]?Math.PI:0,settle:0};})};
+    sfx('whoosh');camPosT.set(HP.x+.75,1.25,HP.z-.15);camLookT.set(HP.x,.05,HP.z-.85);}
+  const nearAng=(a,t)=>t+Math.round((a-t)/(Math.PI*2))*Math.PI*2;
+  function updPoe(dt){if(!POE)return;POE.t+=dt;
+    POE.blocks.forEach(b=>{if(b.landed<2){b.v.y-=9.8*dt;b.m.position.addScaledVector(b.v,dt);b.m.rotation.x+=b.w.x*dt;b.m.rotation.y+=b.w.y*dt;b.m.rotation.z+=b.w.z*dt;
+        if(b.m.position.y<=.045&&b.v.y<0){b.m.position.y=.045;b.landed++;sfx('clack');if(b.landed===1){b.v.set(b.v.x*.35,-b.v.y*.3,b.v.z*.35);b.w.multiplyScalar(.45);}else{b.v.set(0,0,0);b.tx=nearAng(b.m.rotation.x,b.fin);b.tz=nearAng(b.m.rotation.z,0);}}}
+      else if(b.settle<1){b.settle=Math.min(1,b.settle+dt*4);const k=b.settle;b.m.rotation.x+=(b.tx-b.m.rotation.x)*k;b.m.rotation.z+=(b.tz-b.m.rotation.z)*k;b.m.position.y=.045+(b.fin?.02:0)*k;}});
+    if(!POE.done&&POE.blocks.every(b=>b.landed>=2&&b.settle>=1)){POE.done=true;setTimeout(showPoe,350);}}
+  function showPoe(){if(!POE)return;const R={yes:['聖筊','Yes','One block lies flat side up and one rounded side up: the Buddha agrees. Many people ask for three 聖筊 in a row to be sure.'],
+      laugh:['笑筊','Unclear','Both flat sides face up: a laughing answer. The answer may already be known, or the question is unclear. Try asking again more clearly.'],
+      no:['陰筊','No','Both rounded sides face up: the Buddha disagrees, or now is not the time.']}[POE.res];
+    hallcard.hidden=false;$('#hcTitle').textContent=`${R[0]} · ${R[1]}`;$('#hcMsg').textContent=`“${POE.q}” ${R[2]}`;sfx(POE.res==='yes'?'good':'pluck',POE.res==='yes'?undefined:330);
+    $('#hcRow').innerHTML='<button class="btn pri" id="poeAgain">Throw again · 5</button><button class="btn" id="poeNew">New question</button><button class="btn sm" id="poeDone">Done</button>';
+    $('#poeAgain').onclick=()=>{const q=POE.q;if(S.karma<5){$('#hcMsg').textContent='You need 5 karma to throw.';return;}S.karma-=5;save();renderHUD();hallcard.hidden=true;endPoe();bow(()=>throwPoe(q));};
+    $('#poeNew').onclick=()=>{endPoe();poeCard();};$('#poeDone').onclick=()=>{hallcard.hidden=true;endPoe();};}
+  function endPoe(){POE=null;poeBlocks.forEach(m=>m.visible=false);}
+
+  /* 點燈 blessing-light chart and the 光明燈 lamp tower */
+  const ZOD=[['子','鼠','Rat'],['丑','牛','Ox'],['寅','虎','Tiger'],['卯','兔','Rabbit'],['辰','龍','Dragon'],['巳','蛇','Snake'],['午','馬','Horse'],['未','羊','Goat'],['申','猴','Monkey'],['酉','雞','Rooster'],['戌','狗','Dog'],['亥','豬','Pig']];
+  const LAMPS={guangming:['光明燈','Bright Light','for health, wisdom and a clear path all year',0xffd27a],taisui:['太歲燈','Tai Sui Light','for peace and protection when your zodiac clashes with this year\'s Tai Sui',0xff8a5a],wenchang:['文昌燈','Wenchang Light','for study, exams and learning',0xa8d8ff]};
+  const dayCN=d=>{if(!d)return'';if(!/^\d+$/.test(d))return d;const n=+d,u='一二三四五六七八九十';return n<=10?'初'+u[n-1]:n<20?'十'+u[n-11]:n===20?'二十':n<30?'廿'+u[n-21]:'三十';};
+  function lunarOf(d){let o=null;try{const f=new Intl.DateTimeFormat('zh-TW-u-ca-chinese',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});o={};f.formatToParts(d).forEach(p=>o[p.type]=p.value);}catch(e){o=null;}
+    let ry=o&&+o.relatedYear;if(!ry||isNaN(ry)){const y=d.getUTCFullYear();ry=(d.getUTCMonth()<1||(d.getUTCMonth()===1&&d.getUTCDate()<4))?y-1:y;o=null;}
+    const br=((ry-4)%12+12)%12,st=((ry-4)%10+10)%10;return{ry,br,gz:(o&&o.yearName)||'甲乙丙丁戊己庚辛壬癸'[st]+ZOD[br][0],month:o&&o.month,day:o&&o.day,exact:!!(o&&o.month)};}
+  function clashes(b,y){const out=[];if(b===y)out.push('值太歲');if((b-y+12)%12===6)out.push('沖太歲');if((b+y)%12===7)out.push('害太歲');if(((y%2?y+3:y+9)%12)===b)out.push('破太歲');
+    if(b!==y&&[[0,3],[2,5],[5,8],[2,8],[1,10],[10,7],[1,7]].some(([a,c])=>(a===b&&c===y)||(a===y&&c===b)))out.push('刑太歲');return out;}
+  {const c=C(512,720),g=c.getContext('2d');g.fillStyle='#f3e6c8';g.fillRect(0,0,512,720);g.strokeStyle='#8e1d16';g.lineWidth=14;g.strokeRect(10,10,492,700);
+    g.fillStyle='#8e1d16';g.textAlign='center';g.textBaseline='middle';g.font='800 62px "Noto Serif TC","PingFang TC","Songti TC",serif';g.fillText('點燈指南',256,80);
+    const cx=256,cy=330,R1=175;for(let i=0;i<12;i++){const a0=(i/12-.25-1/24)*Math.PI*2,a1=a0+Math.PI/6;g.fillStyle=i%2?'#c9962e':'#e8c46a';g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,R1,a0,a1);g.closePath();g.fill();
+      const am=(i/12-.25)*Math.PI*2;g.fillStyle='#5a1208';g.font='800 40px "Noto Serif TC","PingFang TC",serif';g.fillText(ZOD[i][1],cx+Math.cos(am)*135,cy+Math.sin(am)*135);g.font='700 26px "Noto Serif TC","PingFang TC",serif';g.fillText(ZOD[i][0],cx+Math.cos(am)*90,cy+Math.sin(am)*90);}
+    g.fillStyle='#8e1d16';g.beginPath();g.arc(cx,cy,58,0,7);g.fill();g.fillStyle='#ecc561';g.font='800 40px "Noto Serif TC","PingFang TC",serif';g.fillText('太歲',cx,cy);
+    [['光明燈','#e8a92e'],['太歲燈','#d8402a'],['文昌燈','#4a8ad8']].forEach(([t,col],i)=>{const y=560+i*50;g.fillStyle=col;g.beginPath();g.ellipse(150,y,16,20,0,0,7);g.fill();g.fillStyle='#3a1a10';g.font='700 34px "Noto Serif TC","PingFang TC",serif';g.textAlign='left';g.fillText(t,185,y+2);g.textAlign='center';});
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.83),std({map:T(c),roughness:.85}));pl.position.set(-6.12,1.75,-8.2);pl.rotation.y=Math.PI/2;hs.add(pl);
+    mesh(bx(.08,2,1.45,1),M.woodDark,-6.18,1.75,-8.2,hs);[-.65,.65].forEach(z=>mesh(cyl(.04,.05,2.7,8),M.woodDark,-6.2,1.35,-8.2+z,hs));}
+  const TW=V3(5.5,0,-13.4),TIERS=6,PER=14,twG=grp(TW.x,0,TW.z,hs),SL=[];
+  {mesh(cyl(1.08,1.18,.5,24),M.lacquer,0,.25,0,twG);const o=new THREE.Object3D(),niche=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,.27,.06),M.gold,TIERS*PER);let n=0;
+    for(let t=0;t<TIERS;t++){const r=1-t*.075,y=.75+t*.42;mesh(cyl(r+.03,r+.05,.07,28),M.lacquer,0,y-.19,0,twG);mesh(cyl(r-.1,r-.1,.42,28),std({color:0x5a1a12,roughness:.8}),0,y,0,twG);
+      for(let i=0;i<PER;i++){const a=i/PER*Math.PI*2+t*.11;o.position.set(Math.sin(a)*r,y,Math.cos(a)*r);o.rotation.set(0,a,0);o.updateMatrix();niche.setMatrixAt(n++,o.matrix);
+        o.position.set(Math.sin(a)*(r+.035),y,Math.cos(a)*(r+.035));o.updateMatrix();SL.push({m:o.matrix.clone(),a,t});}}
+    twG.add(niche);const ty=.75+TIERS*.42-.15;mesh(roofGeo(2.1,2.1,.7,.2,0,6),M.tile,0,ty,0,twG);mesh(new THREE.SphereGeometry(.12,10,8),M.gold,0,ty+.78,0,twG);
+    const pq=plaque('光明燈',1.1,.4,false);pq.position.set(Math.sin(-.3)*1.25,.25,Math.cos(-.3)*1.25);pq.rotation.y=-.3;twG.add(pq);
+    const tl=new THREE.PointLight(0xffb060,.9,7,2);tl.position.set(TW.x-1.2,2.2,TW.z+1.2);hs.add(tl);}
+  const lampOff=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,.2,.02),std({color:0x3a1a12,roughness:.6}),SL.length),lampOn=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,.2,.02),new THREE.MeshBasicMaterial({color:0xffffff}),SL.length);twG.add(lampOff,lampOn);
+  function drawTower(){const yr=lunarOf(new Date()).ry,mine=(S.lamps||[]).filter(l=>l.y===yr),fa=Math.atan2(-TW.x,4-TW.z);
+    const order=SL.map((s_,i)=>i).sort((i,j)=>{const d=k=>{let x=SL[k].a-fa;x=Math.atan2(Math.sin(x),Math.cos(x));return Math.abs(x)+SL[k].t*.06;};return d(i)-d(j);});
+    const mineIdx=new Map();mine.forEach((l,k)=>mineIdx.set(order[1+k*2],l.t));let sd=777;const rr=()=>(sd=sd*16807%2147483647)/2147483647;const col=new THREE.Color(),hide=new THREE.Matrix4().makeScale(0,0,0),keys_=Object.keys(LAMPS);
+    SL.forEach((s_,i)=>{const r1=rr(),r2=rr(),mineT=mineIdx.get(i),lit=!!mineT||r1<.36;lampOn.setMatrixAt(i,lit?s_.m:hide);lampOff.setMatrixAt(i,lit?hide:s_.m);col.setHex(LAMPS[mineT||keys_[Math.floor(r2*3)]][3]);if(!mineT)col.multiplyScalar(.75);lampOn.setColorAt(i,col);});
+    lampOn.instanceMatrix.needsUpdate=lampOff.instanceMatrix.needsUpdate=true;if(lampOn.instanceColor)lampOn.instanceColor.needsUpdate=true;}
+  drawTower();
+  function chartCard(){hallcard.hidden=false;$('#hcTitle').textContent='點燈指南 Blessing light chart';$('#hcMsg').textContent='Enter your birth date. The chart reads it on the lunar calendar and shows which light brings you the best blessings this year.';
+    $('#hcRow').innerHTML=`<input class="hin" type="date" id="bday" max="${TODAY}"><button class="btn pri" id="bGo">Read the chart</button><button class="btn sm" id="hcClose">Close</button>`;if(S.bday)$('#bday').value=S.bday;
+    $('#hcClose').onclick=()=>hallcard.hidden=true;$('#bGo').onclick=()=>{const v=$('#bday').value;if(!v){$('#hcMsg').textContent='Please choose your birth date.';return;}S.bday=v;save();showChart(v);};}
+  function showChart(v){const me=lunarOf(new Date(v+'T12:00:00Z')),now=lunarOf(new Date()),z=ZOD[me.br],cz=ZOD[now.br],cl=clashes(me.br,now.br),age=now.ry-me.ry,young=age>=6&&age<=24;
+    const rec=cl.length?'taisui':young?'wenchang':'guangming',also=cl.length&&young?'wenchang':rec!=='guangming'?'guangming':null,L=LAMPS[rec];
+    $('#hcTitle').textContent=`屬${z[1]} · ${z[2]} · ${me.gz}年`;
+    $('#hcMsg').textContent=`Lunar birthday: ${me.ry} ${me.gz}年${me.month?` ${me.month}${dayCN(me.day)}`:''}. This year is ${now.gz}, the year of the ${cz[2]}. `+
+      (cl.length?`Your ${z[2]} sign ${cl.join('、')} this year, so the chart recommends the ${L[0]} ${L[1]}, ${L[2]}.`:`Your ${z[2]} sign is in harmony with Tai Sui this year. The chart recommends the ${L[0]} ${L[1]}, ${L[2]}.`)+
+      (also?` You may also light a ${LAMPS[also][0]}.`:'')+(me.exact?'':' (Approximate: this device has no lunar calendar.)');
+    $('#hcRow').innerHTML=`<button class="btn pri" id="lampGo">Light the ${L[0]} · 30</button>${also?`<button class="btn" id="lampAlso">${LAMPS[also][0]} · 30</button>`:''}<button class="btn sm" id="hcBack">Change date</button><button class="btn sm" id="hcClose">Close</button>`;
+    $('#hcClose').onclick=()=>hallcard.hidden=true;$('#hcBack').onclick=chartCard;$('#lampGo').onclick=()=>lightLamp(rec);if(also)$('#lampAlso').onclick=()=>lightLamp(also);}
+  function towerCard(){const yr=lunarOf(new Date()).ry,mine=(S.lamps||[]).filter(l=>l.y===yr);hallcard.hidden=false;$('#hcTitle').textContent='光明燈 Lamp tower';
+    $('#hcMsg').textContent=mine.length?`Your lamps glowing this year: ${mine.map(l=>LAMPS[l.t][0]).join('、')}.`:'Light a lamp for blessings all year. Not sure which? Read the 點燈指南 chart on the left wall.';
+    $('#hcRow').innerHTML=Object.keys(LAMPS).map(k=>{const has=mine.some(l=>l.t===k);return `<button class="btn sm${has?'':' pri'}" data-l="${k}" ${has?'disabled':''}>${LAMPS[k][0]} · ${has?'lit':'30'}</button>`;}).join('')+'<button class="btn sm" id="hcClose">Close</button>';
+    $('#hcRow').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lightLamp(b.dataset.l));$('#hcClose').onclick=()=>hallcard.hidden=true;}
+  function lightLamp(t){const L=LAMPS[t],yr=lunarOf(new Date()).ry;S.lamps=(S.lamps||[]).filter(l=>l.y===yr);
+    if(S.lamps.some(l=>l.t===t)){$('#hcMsg').textContent=`Your ${L[0]} is already glowing on the lamp tower this year.`;return;}if(S.karma<30){$('#hcMsg').textContent='You need 30 karma to light a lamp.';return;}
+    S.karma-=30;S.lamps.push({t,y:yr});S.merit=(S.merit||0)+30;save();renderHUD();hallcard.hidden=true;
+    hallGo(4.5,-11.9,()=>bow(()=>{drawTower();sfx('bell',262);toast(`Your ${L[0]} ${L[1]} now glows on the lamp tower for the year. ${rnd(BLESS)}`,3800,true);}),Math.atan2(-1.5,1));}
   let DIN=false;const HD={x:0,z:0,face:-Math.PI/2,ry:Math.PI,walk:0};
   function updHallDog(dt,t){
     const back=HP.face+Math.PI,tx=HP.x+Math.cos(back)*1.1+Math.cos(back+Math.PI/2)*.55,tz=HP.z+Math.sin(back)*1.1+Math.sin(back+Math.PI/2)*.55;
@@ -1357,13 +1461,15 @@ skin:std({color:0xe2b48a,roughness:.65}),
     dog.position.set(HD.x,moving?Math.abs(Math.sin(HD.walk))*.06:0,HD.z);dog.rotation.y=HD.ry;
     dLegs.forEach((l,i)=>l.rotation.x=moving?Math.sin(HD.walk+(i%2?Math.PI:0)+(i>1?Math.PI/2:0))*.8:(i>1?-1.1:0));
     dogB.rotation.set(moving?0:-.32,0,0);dogB.position.set(0,moving?0:-.04,moving?0:-.04);
-    dTail.rotation.y=Math.sin(t*(moving?14:20))*.5;const bowing=HP.bowT!=null;
+    dTail.rotation.y=Math.sin(t*(moving?14:20))*.5;const bowing=HP.bowT!=null||(HP.prayT!=null&&HP.prayT>1.2&&HP.prayT<4.8);
     dHead.rotation.set(bowing?.75:moving?0:.32,0,moving||bowing?0:Math.sin(t*1.3)*.2);tongue.visible=!bowing;dJaw.rotation.x=bowing?0:.15+Math.sin(t*9)*.05;}
   let hStep=0;
   function updHall(dt,t){
     if(DIN)updHallDog(dt,t);
     hallCam.aspect=stage.clientWidth/stage.clientHeight;hallCam.updateProjectionMatrix();let moving=false;
-    if(HP.bowT!=null){HP.bowT+=dt;const k=Math.min(1,HP.bowT/1.7);body.rotation.x=.55*Math.abs(Math.sin(k*Math.PI*2));arms.forEach(a=>a.rotation.x=-.5*Math.abs(Math.sin(k*Math.PI*2)));
+    updPoe(dt);
+    if(HP.prayT!=null)updPray(dt);
+    else if(HP.bowT!=null){HP.bowT+=dt;const k=Math.min(1,HP.bowT/1.7);body.rotation.x=.55*Math.abs(Math.sin(k*Math.PI*2));arms.forEach(a=>a.rotation.x=-.5*Math.abs(Math.sin(k*Math.PI*2)));
       if(k>=1){HP.bowT=null;body.rotation.x=0;const cb=HP.bowCb;HP.bowCb=null;cb&&cb();}}
     else{const dx=HP.tx-HP.x,dz=HP.tz-HP.z,d=Math.hypot(dx,dz);if(d>.04){const st=Math.min(d,3.2*dt);HP.x+=dx/d*st;HP.z+=dz/d*st;HP.face=Math.atan2(dz,dx);moving=true;}
       else if(HP.after){if(HP.faceTo!=null)HP.face=HP.faceTo;const f=HP.after;HP.after=null;f();}else if(HP.faceTo!=null)HP.face=HP.faceTo;}
@@ -1371,7 +1477,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
     const tr=Math.PI/2-HP.face;let dr=tr-HP.ry;dr=Math.atan2(Math.sin(dr),Math.cos(dr));HP.ry+=dr*Math.min(1,dt*10);
     player.position.set(HP.x,0,HP.z);player.rotation.y=HP.ry;body.position.y=moving?Math.abs(Math.sin(HP.walk))*.05:0;
     if(HP.bowT==null){arms[0].rotation.x=moving?Math.sin(HP.walk)*.5:0;arms[1].rotation.x=moving?-Math.sin(HP.walk)*.5:0;}
-    hallCam.position.x+=(HP.x*.8-hallCam.position.x)*Math.min(1,dt*3);hallCam.position.y=4.4;hallCam.position.z=4.3;hallCam.lookAt(hallCam.position.x*.85,3.1,-11);updMerit();
+    {const k=Math.min(1,dt*2.5);if(POE){hallCam.position.lerp(camPosT,k);camLook.lerp(camLookT,k);}else{hallCam.position.x+=(HP.x*.8-hallCam.position.x)*Math.min(1,dt*3);hallCam.position.y+=(4.4-hallCam.position.y)*k;hallCam.position.z+=(4.3-hallCam.position.z)*k;camLook.lerp(tgt.set(hallCam.position.x*.85,3.1,-11),k);}hallCam.lookAt(camLook);}updMerit();
     FLAMES.forEach(fl=>{const k=1+Math.sin(t*12+fl.ph)*.09+Math.sin(t*23+fl.ph)*.05;fl.f.scale.set(1,k,1);fl.gl.material.opacity=.6+Math.sin(t*9+fl.ph)*.18;});
     hsmoke.forEach(s=>{if(!HSRC.length){s.material.opacity=0;return;}s.userData.life+=dt;if(s.userData.life>3){s.userData.life=0;s.userData.src=(s.userData.src+7)%997;}const l=s.userData.life,src=HSRC[s.userData.src%HSRC.length];
       s.position.set(src.x+Math.sin(l*1.4+t*.3)*.12*l,src.y+l*.55,src.z+Math.cos(l*1.1)*.08*l);s.scale.setScalar(.12+l*.3);s.material.opacity=.32*Math.sin(Math.PI*l/3);});
