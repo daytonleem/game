@@ -335,7 +335,7 @@ function load(d){
   let src=null;
   if(d&&typeof d.karma==='number')src=d;
   else{try{src=JSON.parse(localStorage.getItem('karmaTemple')||'null');}catch(e){}}
-  if(src&&typeof src.karma==='number')Object.assign(S,src);
+  if(src&&typeof src.karma==='number')Object.assign(S,JSON.parse(JSON.stringify(src)));
   if(typeof S.total!=='number'||S.total<S.karma)S.total=S.karma;
   if(!Array.isArray(S.owned))S.owned=[];['robe-black','robe-grey'].forEach(k=>{if(!S.owned.includes(k))S.owned.push(k);});
   if(!S.place||typeof S.place!=='object')S.place={};
@@ -361,7 +361,7 @@ async function cloudInit(){try{const c=window.claude;if(!c||!c.use){cloudBadge('
   const [db,user]=await Promise.all([c.use('db'),c.use('user')]);const id=db&&user?await user.id():null;if(!id){cloudBadge('local');return;}
   const ref=db.doc('data/users/'+id+'/save');let snap;try{snap=await ref.get();}catch(e){cloudBadge('local');return;}CLOUD=ref;
   const cd=snap.exists?snap.data():null;
-  if(cd&&cd.state&&typeof cd.state.karma==='number'&&(cd.savedAt||0)>(S.savedAt||0)){applyCloud(cd.state);cloudBadge('ok');toast(`Welcome back${S.name?', '+S.name:''}! Your progress was loaded from your account.`,3000,true);}
+  if(cd&&cd.state&&typeof cd.state.karma==='number'&&(cd.savedAt||0)>(S.savedAt||0)){applyCloud(JSON.parse(JSON.stringify(cd.state)));cloudBadge('ok');toast(`Welcome back${S.name?', '+S.name:''}! Your progress was loaded from your account.`,3000,true);}
   else{if(!S.savedAt)S.savedAt=Date.now();await cloudPush();}}catch(e){cloudBadge('local');}}
 
 /* =========================================================
