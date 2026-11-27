@@ -1654,6 +1654,13 @@ skin:std({color:0xe2b48a,roughness:.65}),
       else{const a=ring++/12*Math.PI*2;sticks(BT.x+Math.cos(a)*.52,BT.z+Math.sin(a)*.52,id==='inc_s'?.4:.62,id==='inc_s'?.006:.011,id==='inc_s'?0x8a3a2a:0x9a4a1a,3,.03);}});
     o.can.forEach((list,si)=>list.forEach((id,i)=>{const x=(si?3.3:-3.3)+[-.68,-.34,0,.34,.68][i%5],y=i<5?.955:1.415,z=-11.8+(i<5?.05:-.1);if(id==='can_l')lotus(x,y,z,1,false);else cupCandle(x,y,z);}));
     o.big.forEach((id,i)=>{const [x,z]=[[-2.1,-9.9],[2.1,-9.9],[-4.4,-10.2],[4.4,-10.2]][i];lotus(x,0,z,4.2,true);});
+    (o.mid||[]).forEach((id,i)=>{const [x,z]=[[-1.45,-12.25],[1.45,-12.25],[-3.25,-9.55],[3.25,-9.55]][i];mesh(cyl(.26,.32,.55,16),M.stone,x,.275,z,offerG,true,true);mesh(cyl(.3,.3,.05,16),M.gold,x,.57,z,offerG,false,false);lotus(x,.6,z,2.4,true);});
+    giants().forEach((t0,i)=>{const [x,z]=[[0,-9.62],[-.8,-9.78],[.8,-9.78]][i],left=Math.max(.12,1-(Date.now()-t0)/GIANT_MS),FULL=2.0,hgt=FULL*left;
+      mesh(cyl(.26,.3,.16,16),M.stone,x,.08,z,offerG,true,true);mesh(cyl(.17,.17,.08,16),M.gold,x,.2,z,offerG,false,false);
+      mesh(cyl(.075,.075,hgt,14),std({map:dragonTex,roughness:.6}),x,.24+hgt/2,z,offerG,true,false);mesh(new THREE.SphereGeometry(.08,10,8),ember,x,.24+hgt,z,offerG,false,false);
+      const dr=makeDragon(.088,1.12,2.6,true),dh=Math.min(FULL*.82,hgt*.96);dr.scale.set(1.9,dh/1.05,1.9);dr.position.set(x,.2,z);dr.rotation.y=Math.PI*.5+i*2;offerG.add(dr);
+      HSRC.push(V3(x,.3+hgt,z));HSRC.push(V3(x,.3+hgt,z));});
+    GIANT_DRAWN=Date.now();
     const CS_=[[-1.6,-4.4],[1.6,-4.4],[-1.6,-9.3],[1.6,-9.3],[-3,-6.8],[3,-6.8],[0,-4.4],[0,-12],[-3,-12],[3,-12]];
     (o.coil||[]).forEach((id,i)=>{const [cx,cz]=CS_[i%CS_.length],big=id==='coil_l',H_=big?1.1:.6,R_=big?.62:.34,tn=big?9:6,top=big?6.6:7.1,pts=[];
       for(let k=0;k<=tn*24;k++){const u=k/(tn*24),a=u*tn*Math.PI*2;pts.push(V3(cx+Math.cos(a)*(R_*(.12+u*.88)),top-u*H_,cz+Math.sin(a)*(R_*(.12+u*.88))));}
@@ -1661,20 +1668,22 @@ skin:std({color:0xe2b48a,roughness:.65}),
       mesh(cyl(.006,.006,9.2-top,4),std({color:0xc8281c}),cx,(9.2+top)/2,cz,offerG,false,false);const end=pts[pts.length-1];mesh(new THREE.SphereGeometry(.04,8,6),ember,end.x,end.y,end.z,offerG,false,false);
       const tag=mesh(new THREE.PlaneGeometry(.16,.42),std({color:0xc8281c,roughness:.7,side:THREE.DoubleSide,emissive:0x300000}),cx,top-H_-.35,cz,offerG,false,false);mesh(new THREE.PlaneGeometry(.06,.3),PM.gilt,cx,top-H_-.35,cz+.002,offerG,false,false);
       mesh(cyl(.004,.004,.2,4),std({color:0xc8281c}),cx,top-H_-.08,cz,offerG,false,false);HSRC.push(V3(end.x,end.y+.04,end.z));});}
-  function trim(){const o=S.offer,dr=o.inc.filter(i=>i==='inc_l'),ot=o.inc.filter(i=>i!=='inc_l');o.inc=[...dr.slice(-3),...ot.slice(-12)];o.can=o.can.map(l=>l.slice(-10));o.big=o.big.slice(-4);if(o.coil)o.coil=o.coil.slice(-10);}
+  let GIANT_DRAWN=0;
+  function trim(){const o=S.offer,dr=o.inc.filter(i=>i==='inc_l'),ot=o.inc.filter(i=>i!=='inc_l');o.inc=[...dr.slice(-3),...ot.slice(-12)];o.can=o.can.map(l=>l.slice(-10));o.big=o.big.slice(-4);if(o.coil)o.coil=o.coil.slice(-10);if(o.mid)o.mid=o.mid.slice(-4);}
   const HP={x:0,z:1.6,tx:0,tz:1.6,after:null,faceTo:null,face:-Math.PI/2,ry:Math.PI,walk:0,bowT:null,bowCb:null};
   function hallGo(x,z,after,faceTo){if(HP.bowT!=null||HP.prayT!=null||(POE&&!POE.done))return;let tx=clamp(x,-5.8,5.8),tz=clamp(z,Math.abs(tx)>4.4?-12.6:-10.5,2.6);if(tz<-1.5&&tz>-5.4&&tx>3.2)tx=3.2;HP.tx=tx;HP.tz=tz;HP.after=after||null;HP.faceTo=faceTo==null?null:faceTo;}
   function bow(cb){HP.bowT=0;HP.bowCb=cb;sfx('bell',196);}
   const hallcard=$('#hallcard');const BLESS=['May your heart be at peace.','The Buddha smiles upon your offering.','Merit grows like a lotus rising from the mud.','May all beings be happy and free from suffering.','Your kindness returns to you a hundredfold.','May wisdom light your path like this flame.'];
   let meritTxt='';function updMerit(){const tx_=`功德 ${S.merit||0} · ${S.karma} karma`;if(tx_!==meritTxt){meritTxt=tx_;$('#meritPill').textContent=tx_;}}
-  function hallCard(kind,side){ensureDay();hallcard.hidden=false;const list=OFFERINGS.filter(o=>kind==='inc'?(o[3]==='inc'||o[3]==='coil'):(o[3]==='can'||o[3]==='big'));
+  function hallCard(kind,side){ensureDay();hallcard.hidden=false;const list=OFFERINGS.filter(o=>kind==='inc'?(o[3]==='inc'||o[3]==='giant'||o[3]==='coil'):(o[3]==='can'||o[3]==='mid'||o[3]==='big'));
     $('#hcTitle').textContent=kind==='inc'?'Offer incense at the urn':'Offer a candle';const any=list.some(o=>S.inv[o[0]]);
     $('#hcMsg').textContent=any?'Choose what to offer.':'You have none yet. Buy offerings at the 供品 counter by the entrance.';
     $('#hcRow').innerHTML=list.map(o=>`<button class="offbtn" data-id="${o[0]}" ${S.inv[o[0]]?'':'disabled'}>${OFFICON[o[0]]}<span>${o[1]}</span><b>× ${S.inv[o[0]]||0}</b></button>`).join('')+`<button class="btn sm" id="hcBuy">Go to the counter</button><button class="btn sm" id="hcClose">Close</button>`;
     $('#hcRow').querySelectorAll('.offbtn').forEach(b=>b.onclick=()=>offer(b.dataset.id,side));$('#hcClose').onclick=()=>hallcard.hidden=true;$('#hcBuy').onclick=()=>{hallcard.hidden=true;hallGo(2.9,-3.4,()=>openOffer(),0);};}
-  function offer(id,side){const o=OFFERINGS.find(q=>q[0]===id);if(!o||!S.inv[id])return;hallcard.hidden=true;
-    bow(()=>{ensureDay();S.inv[id]--;if(o[3]==='inc')S.offer.inc.push(id);else if(o[3]==='coil')S.offer.coil.push(id);else if(o[3]==='big')S.offer.big.push(id);else S.offer.can[side||0].push(id);trim();S.merit=(S.merit||0)+o[2];save();drawOffers();updMerit();
-      sfx(o[3]==='inc'?'chime':'good');toast(`${o[1]} offered. ${rnd(BLESS)}`,3200,true);});}
+  const GIANT_MS=48*3600e3;const giants=()=>(S.giant||[]).filter(g=>Date.now()-g<GIANT_MS);
+  function offer(id,side){const o=OFFERINGS.find(q=>q[0]===id);if(!o||!S.inv[id])return;if(o[3]==='giant'&&giants().length>=3){toast('Three giant dragon incense are already burning. Wait until one burns out.',3200,true);return;}hallcard.hidden=true;
+    bow(()=>{ensureDay();S.inv[id]--;if(o[3]==='inc')S.offer.inc.push(id);else if(o[3]==='giant'){S.giant=[...giants(),Date.now()];}else if(o[3]==='mid'){(S.offer.mid=S.offer.mid||[]).push(id);}else if(o[3]==='coil')S.offer.coil.push(id);else if(o[3]==='big')S.offer.big.push(id);else S.offer.can[side||0].push(id);trim();S.merit=(S.merit||0)+o[2];save();drawOffers();updMerit();
+      sfx(o[3]==='inc'||o[3]==='giant'?'chime':'good');toast(`${o[1]} offered.${o[3]==='giant'?' It will burn for two days.':''} ${rnd(BLESS)}`,3200,true);});}
   function arrive(id){if(id==='hall')enterHall();else openGame(id);}
   function enterHall(){if(IN)return;fade.classList.add('on');setTimeout(()=>{const bring=D.on&&dog.visible&&S.dogFollow!==false;IN=true;exitCloseNow();hidePet();scene.remove(player);hs.add(player);Object.assign(HP,{x:0,z:-.6,tx:0,tz:-.6,after:null,bowT:null,face:-Math.PI/2,ry:Math.PI});body.rotation.x=0;
       if(bring){DIN=true;resetPose();scene.remove(dog);hs.add(dog);dog.visible=true;Object.assign(HD,{x:-.9,z:.5,face:-Math.PI/2,ry:Math.PI,walk:0});}else dog.visible=false;stage.classList.add('inhall');$('#hallbar').hidden=false;updMerit();drawOffers();drawTower();endPoe();HP.prayT=null;prompt.hidden=true;near=null;keys.clear();sfx('bell',174.6);toast('大殿 Prayer Hall. Tap the 供品 counter to buy offerings.',3200,true);setTimeout(()=>fade.classList.remove('on'),80);},250);}
@@ -1689,7 +1698,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
     if(h){const a=h.object.userData.act;
       if(a==='door')return hallGo(0,2.4,()=>exitHall());
       if(a==='counter')return hallGo(2.9,-3.4,()=>openOffer(),0);
-      if(a==='burner')return hallGo(0,-9.5,()=>hallCard('inc'),N);
+      if(a==='burner')return hallGo(0,-8.7,()=>hallCard('inc'),N);
       if(a==='standL'||a==='standR')return hallGo(a==='standL'?-3.3:3.3,-10.4,()=>hallCard('can',a==='standL'?0:1),N);
       if(a==='buddha'){let best=CUSH[0],bd=1e9;CUSH.forEach(c=>{const d=Math.hypot(c[0]-HP.x,c[1]-HP.z);if(d<bd){bd=d;best=c;}});return hallGo(best[0],best[1],()=>pray(),N);}
       if(a==='poe')return hallGo(-3.3,-3.4,()=>poeCard(),Math.PI);
@@ -1809,7 +1818,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
     dHead.rotation.set(bowing?.75:moving?0:.32,0,moving||bowing?0:Math.sin(t*1.3)*.2);tongue.visible=!bowing;dJaw.rotation.x=bowing?0:.15+Math.sin(t*9)*.05;}
   let hStep=0;
   function updHall(dt,t){
-    if(DIN)updHallDog(dt,t);
+    if(DIN)updHallDog(dt,t);if(giants().length&&Date.now()-GIANT_DRAWN>60e3)drawOffers();
     hallCam.aspect=stage.clientWidth/stage.clientHeight;hallCam.updateProjectionMatrix();let moving=false;
     updPoe(dt);
     if(HP.prayT!=null)updPray(dt);
@@ -1917,8 +1926,10 @@ const OFFERINGS=[
   ['inc_s','Small incense',10,'inc','A bundle of thin sandalwood sticks.'],
   ['inc_m','Medium incense',25,'inc','Thicker sticks that burn longer and sweeter.'],
   ['inc_l','Dragon incense',60,'inc','A tall red incense pillar engraved with a golden dragon.'],
+  ['inc_g','Giant dragon incense',180,'giant','As tall as a person, wrapped by a golden dragon. Stands before the urn and burns for two days, growing shorter as it burns. At most three at a time.'],
   ['can_c','Cup candle',15,'can','A simple candle in a glass cup.'],
   ['can_l','Lotus candle',40,'can','A candle cradled in pink lotus petals.'],
+  ['can_m','Grand lotus lamp',65,'mid','A large lotus lamp on a stone stand, bigger than the lotus candle.'],
   ['can_g','Giant lotus candle',100,'big','A great lotus candle that glows on the hall floor.'],
   ['coil_s','Incense coil',35,'coil','A fragrant spiral coil hung from the rafters with a red wish tag. Offer it at the urn.'],
   ['coil_l','Great incense coil',90,'coil','A great tiered coil that burns for days, hung high above the hall with your wish tag.']];
@@ -1930,6 +1941,8 @@ const OFFICON={
   can_l:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><path d="M10 32q6-10 14-2 8-8 14 2-14 8-28 0z" fill="#f2a0b8"/><path d="M16 30q4-10 8-4 4-6 8 4-8 5-16 0z" fill="#fbe0e8"/><path d="M24 24c-3-4 0-9 0-11 0 2 3 7 0 11z" fill="#ffb43a"/></svg>',
   coil_s:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><path d="M24 4v8" stroke="#c8281c" stroke-width="1.5"/><path d="M24 12q-3 1 0 3 6 0 7 4-1 5-8 5-10-1-11-6 1-6 9-7" stroke="#8a4a2a" stroke-width="2.4" fill="none"/><rect x="21" y="30" width="6" height="12" fill="#c8281c"/><circle cx="13" cy="20" r="1.8" fill="#ff6a20"/></svg>',
   coil_l:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><path d="M24 3v6" stroke="#c8281c" stroke-width="1.5"/><path d="M24 9q-3 1 0 3 5 0 6 3-1 4-7 4-9-1-10-5 1-5 8-6M24 19q12 0 14 5-1 6-14 6-14 0-15-6 2-5 10-6" stroke="#8a4a2a" stroke-width="2.4" fill="none"/><rect x="21" y="33" width="6" height="11" fill="#c8281c"/><rect x="23" y="35" width="2" height="7" fill="#e0b04a"/><circle cx="9" cy="24" r="2" fill="#ff6a20"/></svg>',
+  inc_g:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><rect x="19" y="3" width="10" height="40" rx="2" fill="#8e1d16"/><path d="M15 42c12-1 16-5 6-8s-9-7 4-9 11-6 0-9-6-6 4-8" stroke="#c89432" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M27 8l8-4 3 3-3 3-7 1z" fill="#c89432"/><circle cx="34" cy="6" r="1.2" fill="#e2482b"/><circle cx="24" cy="3" r="2.4" fill="#ff6a20"/><rect x="15" y="42" width="18" height="4" fill="#8f8b83"/></svg>',
+  can_m:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><rect x="18" y="36" width="12" height="8" fill="#8f8b83"/><path d="M8 34q7-13 16-4 9-9 16 4-16 7-32 0z" fill="#f2a0b8"/><path d="M13 32q5-11 11-4 6-7 11 4-11 5-22 0z" fill="#fbe0e8"/><rect x="22" y="20" width="4" height="9" fill="#fff6e8"/><path d="M24 19c-3-4 0-9 0-11 0 2 3 7 0 11z" fill="#ffb43a"/></svg>',
   can_g:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#efe5d0"/><path d="M5 36q8-16 19-4 11-12 19 4-19 9-38 0z" fill="#f2a0b8"/><path d="M11 34q6-14 13-5 7-9 13 5-13 6-26 0z" fill="#fbe0e8"/><rect x="21" y="18" width="6" height="12" fill="#fff6e8"/><path d="M24 17c-4-5 0-11 0-13 0 2 4 8 0 13z" fill="#ffb43a"/></svg>'};
 let offTab='off';
 function openOffer(tab){G?.stop?.();G=null;curId='offer';offTab=typeof tab==='string'?tab:'off';$('#ovTitle').textContent='供品 Offering Counter';ov.hidden=false;renderOffer();}
@@ -1976,7 +1989,7 @@ function donate(k,t,name){const U=UPS(),cost=UPG[k].tiers[t][1];if((U[k]||0)!==t
 function renderOff(){if(!S.inv)S.inv={};
   const card=o=>`<div class="item">${OFFICON[o[0]]}<div><b>${o[1]}</b><span>${o[4]} You have ${S.inv[o[0]]||0}.</span></div><button class="btn sm${S.karma>=o[2]?' pri':''}" data-id="${o[0]}" ${S.karma>=o[2]?'':'disabled'}>${S.karma>=o[2]?`Buy · ${o[2]}`:`${o[2]} karma`}</button></div>`;
   body.innerHTML=offTabs()+`<p class="lead">A volunteer smiles behind the counter. Buy offerings with your karma, then light incense at the great urn and place candles on the stands beside the altar.</p>
-  <h3 class="sh">Incense</h3><div class="shop">${OFFERINGS.filter(o=>o[3]==='inc').map(card).join('')}</div><h3 class="sh">Candles</h3><div class="shop">${OFFERINGS.filter(o=>o[3]==='can'||o[3]==='big').map(card).join('')}</div><h3 class="sh">Hanging incense coils</h3><div class="shop">${OFFERINGS.filter(o=>o[3]==='coil').map(card).join('')}</div>`;
+  <h3 class="sh">Incense</h3><div class="shop">${OFFERINGS.filter(o=>o[3]==='inc'||o[3]==='giant').map(card).join('')}</div><h3 class="sh">Candles</h3><div class="shop">${OFFERINGS.filter(o=>o[3]==='can'||o[3]==='mid'||o[3]==='big').map(card).join('')}</div><h3 class="sh">Hanging incense coils</h3><div class="shop">${OFFERINGS.filter(o=>o[3]==='coil').map(card).join('')}</div>`;
   body.querySelectorAll('.item button').forEach(b=>b.onclick=()=>{const o=OFFERINGS.find(q=>q[0]===b.dataset.id);if(S.karma<o[2])return;S.karma-=o[2];S.inv[o[0]]=(S.inv[o[0]]||0)+1;save();renderHUD();sfx('good');renderOffer();});}
 
 function openShop(){if(!ov.hidden&&curId!=='shop')return;W3?.placing()&&W3.cancelPlace();G?.stop?.();G=null;curId='shop';$('#ovTitle').textContent='Temple Shop';ov.hidden=false;W3?.clearNear();W3?.stop();renderShop();}
