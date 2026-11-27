@@ -814,8 +814,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
     [[.55,.55],[-.55,.55],[.55,-.55],[-.55,-.55]].forEach(([x,z])=>mesh(cyl(.035,.035,1.2,6),M.bronze,x,1.7,z,burner));
     mesh(roofGeo(1.7,1.7,.55,.15,0,4),M.bronze,0,2.3,0,burner);mesh(new THREE.SphereGeometry(.09,10,8),M.gold,0,2.88,0,burner);}
   circ(0,-2.6,1.05);hit('hall',0,1.5,-2.6,2.4,3.2,2.4);
-  const hallLab=document.createElement('div');hallLab.className='lab';hallLab.style.background='rgba(184,50,42,.92)';hallLab.textContent='大殿 Prayer Hall';hallLab.v=V3(0,3.6,-2.6);$('#labels').appendChild(hallLab);
-  const HALLST={id:'hall',name:'Prayer Hall',verb:'Enter the Prayer Hall',p:[1.9,-2.6]};
+  const hallLab=document.createElement('div');hallLab.className='lab';hallLab.style.background='rgba(184,50,42,.92)';hallLab.textContent='释迦牟尼佛';hallLab.v=V3(0,3.6,-2.6);$('#labels').appendChild(hallLab);
+  const HALLST={id:'hall',name:'释迦牟尼佛 Shakyamuni Hall',verb:'Enter the 释迦牟尼佛 Hall',p:[1.9,-2.6]};
   const smoke=[];for(let i=0;i<12;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx.smoke,transparent:true,depthWrite:false,opacity:0}));sp.userData.life=i/12*3.2;scene.add(sp);smoke.push(sp);}
   /* 石獅 Chinese guardian lions: male with embroidered ball (left), female with cub (right) */
   function shishi(x,z,ry,male){const g=grp(x,0,z);g.rotation.y=ry;mesh(bx(1,1.1,1.25,2),M.stone,0,.55,0,g);mesh(bx(1.15,.12,1.4,2),M.moss,0,1.16,0,g);
@@ -908,10 +908,10 @@ skin:std({color:0xe2b48a,roughness:.65}),
   mesh(bx(4.9,.24,.24,2),M.verm,0,3.0,0,torii);mesh(bx(6,.3,.5,2),M.verm,0,3.72,0,torii);mesh(roofGeo(6.4,.62,.18,.22,5.6,3),M.black,0,3.86,0,torii);
   const plaque=(txt,w,h,vert)=>{const c=C(vert?256:1024,vert?1024:256),g=c.getContext('2d');g.fillStyle='#1d1a1c';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#d7a842';g.lineWidth=18;g.strokeRect(14,14,c.width-28,c.height-28);
     g.fillStyle='#e8bf55';g.textAlign='center';g.textBaseline='middle';g.font=`800 ${vert?200:190}px "Noto Serif TC","Noto Serif CJK TC","PingFang TC","Hiragino Mincho ProN","Songti TC",serif`;
-    [...txt].forEach((ch,i)=>vert?g.fillText(ch,128,140+i*248):g.fillText(ch,170+i*228,132));const t=T(c);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),std({map:t,roughness:.5,metalness:.2}));};
+    const n=[...txt].length,sp=Math.min(228,900/n);if(!vert&&n>4)g.font=g.font.replace('190px',Math.round(sp*.82)+'px');[...txt].forEach((ch,i)=>vert?g.fillText(ch,128,140+i*248):g.fillText(ch,n>4?512-(n-1)*sp/2+i*sp:170+i*228,132));const t=T(c);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),std({map:t,roughness:.5,metalness:.2}));};
   {const hp=plaque('正椿佛堂',2.8,.7,false);hp.position.set(0,bY+3.42,3.37);hall.add(hp);}
   mesh(bx(.24,.5,.2,1),M.verm,0,3.38,0,torii);mesh(bx(.76,1.12,.08,1),M.black,0,3.35,.13,torii);{const tp=plaque('正椿佛堂',.62,1.05,true);tp.position.set(0,3.35,.18);torii.add(tp);}
-  {const sg=grp(3.1,0,-1.7);mesh(cyl(.06,.07,1.8,8),M.woodDark,0,.9,0,sg);const pq=plaque('大殿',.9,.42,false);pq.position.set(0,1.7,.08);sg.add(pq);circ(3.1,-1.7,.3);}
+  {const sg=grp(3.1,0,-1.7);mesh(cyl(.06,.07,1.8,8),M.woodDark,0,.9,0,sg);const pq=plaque('释迦牟尼佛',1.5,.42,false);pq.position.set(0,1.7,.08);sg.add(pq);circ(3.1,-1.7,.3);}
   const rope=grp(0,0,15.4);
   {const pts=[];for(let i=0;i<=12;i++){const t=i/12;pts.push(V3(-1.9+3.8*t,1.75-Math.sin(t*Math.PI)*.4,0));}mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.1,8),M.rope,0,0,0,rope);
     [-1,0,1].forEach(k=>mesh(new THREE.PlaneGeometry(.18,.5),M.paper,k*1.1,1.18+Math.abs(k)*.15,.06,rope,false));}
@@ -1972,7 +1972,7 @@ function renderDon(){const U=UPS();
     if(t<=cur){lbl=t===cur?'Installed':'Done';}else if(t===cur+1){if(S.karma>=cost){lbl=`Donate · ${cost}`;cls+=' pri';dis='';}else lbl=`${cost} karma`;}
     else{lbl=`🔒 ${cost}`;note=` Locked until you donate ${UPG[k].tiers[t-1][0].toLowerCase()}.`;}
     return `<div class="item${t<=cur?' own':''}${t>cur+1?' locked':''}">${upIcon(k,t)}<div><b>${nm}</b><span>${desc}${note}</span></div><button class="${cls}" data-k="${k}" data-t="${t}" ${dis}>${lbl}</button></div>`;};
-  body.innerHTML=offTabs()+`<p class="lead">Donate karma to beautify the Prayer Hall. Each upgrade unlocks the next, one tier at a time, and every donation adds to your 功德 merit.</p>`+
+  body.innerHTML=offTabs()+`<p class="lead">Donate karma to beautify the 释迦牟尼佛 Hall. Each upgrade unlocks the next, one tier at a time, and every donation adds to your 功德 merit.</p>`+
     Object.keys(UPG).map(k=>`<h3 class="sh">${UPG[k].zh} ${UPG[k].name}</h3><div class="shop">${UPG[k].tiers.map((_,t)=>card(k,t)).join('')}</div>`).join('');
   body.querySelectorAll('.item button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=+b.dataset.t;if(t===4&&k==='p')return donorForm();donate(k,t);});}
 function donorForm(){const cost=UPG.p.tiers[4][1];
