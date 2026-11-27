@@ -333,10 +333,15 @@ const pl=(n,w)=>n+' '+w+(n===1?'':'s');
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const TODAY=new Date().toISOString().slice(0,10);
 const S={karma:0,total:0,day:TODAY,done:[],best:{},bonusDay:'',lanternLv:1,owned:['robe-black','robe-grey'],robe:'',sound:0,name:'',gender:''};const SDEF=JSON.stringify(S);
-const RANKS=[[0,'Novice'],[100,'Acolyte'],[250,'Monk'],[500,'Elder'],[900,'Sage'],[1500,'Enlightened']];
-const AREA_NEED=[0,0,100,250,500,900,1500],AREA_NAME=['','Main Courtyard','Mountain Shrine','Kitchen Garden','Bamboo Grove','Scripture Library','Summit Shrine'];
-const AREA_Z=[null,[-18.1,15],[16.3,43.5],[44.9,71.5],[73.4,100],[102.1,128.5],[130.6,157]],GATE_Z=[null,null,15.4,44,72.45,101.3,129.55];
+const RANKS=[[0,'Novice'],[80,'Pilgrim'],[200,'Acolyte'],[450,'Monk'],[900,'Senior Monk'],[1600,'Elder'],[2600,'Master'],[4000,'Abbot'],[6000,'Sage'],[9000,'Bodhisattva'],[13000,'Enlightened']];
+const AREA_NEED=[0,0,80,200,450,900,1600],AREA_NAME=['','Main Courtyard','Mountain Shrine','Kitchen Garden','Bamboo Grove','Scripture Library','Summit Shrine'];
+// 2 x 3 grid: west column = Main (1), Mountain Shrine (2), Kitchen Garden (3); east column = Summit (6), Library (5), Bamboo (4)
+const REG=[null,[-15.9,-18.1,15.9,15],[-13.6,16.3,13.6,43.5],[-13.6,44.9,13.6,71.5],[18.4,44.9,45.6,71.5],[18.4,16.7,45.6,43.1],[18.4,-14.7,45.6,11.7]];
+const CORR=[[[1,2],-1.5,15,1.5,16.3],[[2,3],-1.5,43.5,1.5,44.9],[[1,6],15.9,5.2,18.4,7.8],[[2,5],13.6,23.6,18.4,26.4],[[3,4],13.6,56.6,18.4,59.4],[[6,5],25.6,11.7,28.4,16.7],[[5,4],38.6,43.1,41.4,44.9]];
+const AREA_OFF={4:[32,-28.5],5:[32,-85.4],6:[32,-145.3]};
+const areaAt=(x,z)=>{for(let a=1;a<=6;a++){const r=REG[a];if(x>=r[0]-1.2&&x<=r[2]+1.2&&z>=r[1]-1.2&&z<=r[3]+1.2)return a;}return 0;};
 const AREA_HINT=['','','the great bell awaits','the temple kitchen needs your help','kites and archers await among the bamboo','the scripture library opens its doors','the summit shrine welcomes you'];
+const GATE_AT=[null,null,[0,15.4],[0,44],[16.4,58],[16.4,25],[16.4,6.5]];
 const rankName=n=>{let r=RANKS[0][1];RANKS.forEach(([k,v])=>{if(n>=k)r=v;});return r;};
 const areaOpen=n=>S.total>=AREA_NEED[n||1];
 function load(d){
@@ -520,6 +525,7 @@ const ST=[
   {id:'labyrinth',name:'Pearl Labyrinth',short:'Maze',verb:'Roll the pearl',p:[3.8,147.5],lab:[6.5,2.6,148],area:6},
   {id:'kitchen',name:'Temple Kitchen',short:'Kitchen',verb:'Prepare the vegetables',p:[3.5,61.4],lab:[4.5,8,56.8],area:3}
 ];
+ST.forEach(s=>{const o=AREA_OFF[s.area];if(o){s.p=[s.p[0]+o[0],s.p[1]+o[1]];s.lab=[s.lab[0]+o[0],s.lab[1],s.lab[2]+o[1]];}});
 const tasks=()=>ST.filter(s=>areaOpen(s.area));
 const ROBES=[['black','Classic black',0,0x23232a,'The temple volunteer colour.'],['grey','Temple grey',0,0x7d8ba6,'The traditional grey-blue.'],['saffron','Saffron',60,0xd9822b,'Warm as incense smoke at sunset.'],['maroon','Maroon',80,0x7a2430,'Deep red, worn in mountain monasteries.'],['moss','Moss green',100,0x5d6e3c,'The green of old stone lanterns.'],['indigo','Indigo',140,0x2e3d6b,'Hand-dyed, darker with every wash.'],['snow','Snow white',200,0xe9e5da,'For pilgrims who walk at dawn.'],['gold','Gold',400,0xd2a03a,'Woven for the abbot\'s ceremonies.']];
 const FIG={f:'<svg viewBox="0 0 80 120"><ellipse cx="40" cy="114" rx="22" ry="4" fill="rgba(0,0,0,.12)"/><path d="M22 112 L26 66 H54 L58 112Z" fill="COL"/><path d="M27 40 Q40 34 53 40 L56 68 H24Z" fill="#f7f5ef"/><path d="M28 42 L36 66 H24Z M52 42 L44 66 H56Z" fill="COL"/><rect x="24" y="64" width="32" height="6" fill="COL"/><g fill="#d8a73a"><circle cx="34" cy="50" r="1.6"/><circle cx="35" cy="57" r="1.6"/><circle cx="46" cy="50" r="1.6"/><circle cx="45" cy="57" r="1.6"/></g><path d="M31 38 Q36 46 40 40 Q44 46 49 38 Q40 34 31 38Z" fill="#fff" stroke="#ddd"/><path d="M20 44 l7-4 3 12-8 2z M60 44 l-7-4-3 12 8 2z" fill="#f7f5ef"/><path d="M22 54 l-1 18 M58 54 l1 18" stroke="#e2b48a" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="24" r="11" fill="#e2b48a"/><path d="M28 26 Q27 10 40 10 Q53 10 52 26 L50 30 Q50 16 40 17 Q30 16 30 30Z" fill="#2a2420"/></svg>',m:'<svg viewBox="0 0 80 120"><ellipse cx="40" cy="114" rx="22" ry="4" fill="rgba(0,0,0,.12)"/><path d="M24 112 L27 44 Q40 36 53 44 L56 112Z" fill="COL"/><path d="M27 46 L19 76 L25 78 L31 54Z M53 46 L61 76 L55 78 L49 54Z" fill="COL"/><circle cx="22" cy="79" r="3.5" fill="#e2b48a"/><circle cx="58" cy="79" r="3.5" fill="#e2b48a"/><path d="M40 40 Q46 44 50 52 L50 108" stroke="rgba(0,0,0,.25)" fill="none"/><rect x="35" y="34" width="10" height="5" rx="2" fill="COL" stroke="rgba(0,0,0,.2)"/><g fill="rgba(0,0,0,.35)"><circle cx="45" cy="44" r="1.3"/><circle cx="48" cy="48" r="1.3"/><circle cx="50" cy="56" r="1.3"/></g><circle cx="40" cy="24" r="11" fill="#e2b48a"/><path d="M29 22 Q30 11 40 11 Q50 11 51 22 Q46 17 40 17 Q34 17 29 22Z" fill="#4a4540"/></svg>'};
@@ -762,7 +768,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   function wall(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),g=grp((x0+x1)/2,0,(z0+z1)/2);g.rotation.y=-Math.atan2(z1-z0,x1-x0);
     mesh(bx(L,.4,.5,2),M.stone,0,.2,0,g);mesh(bx(L,1.3,.38,3),M.plaster,0,1.05,0,g);mesh(bx(L+.2,.14,.8,1),M.tileDark,0,1.77,0,g);mesh(bx(L+.2,.14,.24,1),M.tileDark,0,1.9,0,g);
     const tg=new THREE.CylinderGeometry(.42,.42,L+.2,3,1);tg.rotateZ(Math.PI/2);const tm=mesh(tg,M.tile,0,1.62,0,g);tm.scale.set(1,.5,1);}
-  wall(-16.4,-18.6,16.4,-18.6);wall(-16.4,-18.6,-16.4,15.4);wall(16.4,-18.6,16.4,15.4);wall(-16.4,15.4,-2.4,15.4);wall(2.4,15.4,16.4,15.4);
+  wall(-16.4,-18.6,16.4,-18.6);wall(-16.4,-18.6,-16.4,15.4);wall(16.4,-18.6,16.4,4.1);wall(16.4,8.9,16.4,15.4);wall(-16.4,15.4,-2.4,15.4);wall(2.4,15.4,16.4,15.4);
 
   /* main hall */
   const HZ=-12.2,hall=grp(0,0,HZ),bY=1.1;
@@ -940,8 +946,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
   [[-2.2,19.5],[2.2,19.5],[-2.2,26],[2.2,26],[-2.2,36],[2.2,36]].forEach(([x,z])=>toro(x,z,.9,false,false));
   pine(12.7,18.9,1);pine(12.9,31.2,.9);pine(10.8,37.5,1.1);pine(-12,28.5,1);pine(-12.2,40.5,.9);pine(-12.8,19.5,.8);
   rock(9.4,34.2,1.1,M.moss);rock(-2.8,30,.6,M.moss);circ(9.4,34.2,1.3);
-  for(let i=0;i<14;i++)pine(rnd([-1,1])*(15+R()*5),17+R()*28,.8+R()*.5);
-  tufts([[-30,-30,-16.9,16],[16.9,-30,30,16],[-14,16,14,44],[-30,16,30,50]],1500);
+  for(let i=0;i<14;i++)pine(-(15+R()*5),17+R()*28,.8+R()*.5);
+  tufts([[-30,-30,-16.9,16],[-14,16,14,44],[-30,16,-15,50]],1500);
 
   /* kitchen garden (third area) */
   wall(-14.6,44,-2.4,44);wall(2.4,44,14.6,44);
@@ -990,29 +996,33 @@ skin:std({color:0xe2b48a,roughness:.65}),
   const persimmon=[0x3f6a2a,0x4f7a30,0x5a8a3a,0x36602a,0x3f6a2a,0xe8781a];
   cherry(-11.4,67.2,1,false,persimmon,true);cherry(11.8,47.4,.9,false,persimmon,true);pine(12.4,66.5,.9);pine(-12.6,46.6,.8);pine(12.8,70.6,.75);
   [[-2.2,48.4],[2.2,48.4],[-2.2,54],[2.2,54]].forEach(([x,z])=>toro(x,z,.9,false,false));
-  for(let i=0;i<10;i++)pine(rnd([-1,1])*(15.5+R()*5),45+R()*30,.8+R()*.5);
+  for(let i=0;i<10;i++)pine(-(15.5+R()*5),45+R()*30,.8+R()*.5);
   bambooGrove([[-22,44,-15.4,78,55],[15.4,44,22,78,55],[-15,72.6,15,79,45]]);
-  tufts([[-30,44,-15,80],[15,44,30,80],[-14,44,-12,72]],500);
+  tufts([[-30,44,-15,80],[-14,44,-12,72]],500);
 
   /* shop decorations */
   const DG={};
 
-  /* ===== new courtyards: Bamboo Grove (4), Scripture Library (5), Summit Shrine (6) ===== */
+  /* ===== east column courtyards, built in their original layout then shifted into the grid ===== */
   const gateRopes=[];
-  function gateAt(z,a,label){wall(-14.6,z,-2.4,z);wall(2.4,z,14.6,z);const g=grp(0,0,z);
-    [-1.95,1.95].forEach(x=>{mesh(cyl(.2,.22,3.4,14),M.lacquer,x,1.7,0,g);mesh(cyl(.3,.3,.3,10),M.stone,x,.15,0,g);});mesh(bx(4.6,.3,.3,2),M.woodDark,0,3.1,0,g);mesh(bx(4.6,.22,.22,2),M.lacquer,0,2.5,0,g);
-    mesh(roofGeo(5.8,2.4,1.0,.25,3.8,5),M.tile,0,3.25,0,g);const pq=plaque(label,1.3,.5,false);pq.position.set(0,2.8,.2);g.add(pq);
-    const r=grp(0,0,z);{const pts=[];for(let i=0;i<=12;i++){const t=i/12;pts.push(V3(-1.8+3.6*t,1.6-Math.sin(t*Math.PI)*.35,0));}mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.09,8),M.rope,0,0,0,r);[-1,0,1].forEach(k=>mesh(new THREE.PlaneGeometry(.18,.5),M.paper,k*1.05,1.05+Math.abs(k)*.15,.06,r,false));}
-    gateRopes.push({a,r});}
-  gateAt(72.45,4,'竹林');gateAt(101.3,5,'藏經閣');gateAt(129.55,6,'山頂');
-  flat(flatShape(rectPts(-14.5,72,14.5,101.3)),M.forest,-.012);flat(flatShape(rectPts(-14.5,101.3,14.5,129.6)),M.gravel,-.012);flat(flatShape(rectPts(-14.5,129.6,14.5,158)),M.stone,-.012);
-  pathMesh(-1.3,72,1.3,157.5);
-  [[0,157.6,14.6,157.6]].forEach(([x0,z0,x1,z1])=>{wall(-14.6,157.6,14.6,157.6);});
+  function shiftBuild(dx,dz,fn){const n0=scene.children.length,o0=OBS.length;fn();for(let i=n0;i<scene.children.length;i++){const c=scene.children[i];c.position.x+=dx;c.position.z+=dz;}
+    for(let i=o0;i<OBS.length;i++){const o=OBS[i];if(o.r!=null){o.x+=dx;o.z+=dz;}else{o.x0+=dx;o.x1+=dx;o.z0+=dz;o.z1+=dz;}}}
+  function gateG(x,z,ry,label,areas){const g=grp(x,0,z);g.rotation.y=ry;[-1.95,1.95].forEach(k=>{mesh(cyl(.2,.22,3.4,14),M.lacquer,k,1.7,0,g);mesh(cyl(.3,.3,.3,10),M.stone,k,.15,0,g);});
+    mesh(bx(4.6,.3,.3,2),M.woodDark,0,3.1,0,g);mesh(bx(4.6,.22,.22,2),M.lacquer,0,2.5,0,g);mesh(roofGeo(5.8,2.4,1.0,.25,3.8,5),M.tile,0,3.25,0,g);const pq=plaque(label,1.3,.5,false);pq.position.set(0,2.8,.2);g.add(pq);
+    const pq2=plaque(label,1.3,.5,false);pq2.position.set(0,2.8,-.2);pq2.rotation.y=Math.PI;g.add(pq2);
+    const r=grp(x,0,z);r.rotation.y=ry;{const pts=[];for(let i=0;i<=12;i++){const t=i/12;pts.push(V3(-1.8+3.6*t,1.6-Math.sin(t*Math.PI)*.35,0));}mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.09,8),M.rope,0,0,0,r);[-1,0,1].forEach(k=>mesh(new THREE.PlaneGeometry(.18,.5),M.paper,k*1.05,1.05+Math.abs(k)*.15,.06,r,false));}
+    gateRopes.push({a:areas,r});}
+  // walls between the two columns, around the east column and along the south edge, with gate openings
+  wall(16.4,15.4,16.4,22.6);wall(16.4,27.4,16.4,55.6);wall(16.4,60.4,16.4,72.6);
+  wall(16.4,-18.6,48.4,-18.6);wall(48.4,-18.6,48.4,72.6);wall(16.4,72.6,48.4,72.6);wall(-16.4,72.6,16.4,72.6);
+  wall(16.4,14.2,24.6,14.2);wall(29.4,14.2,48.4,14.2);wall(16.4,44,37.6,44);wall(42.4,44,48.4,44);
+  gateG(16.4,6.5,Math.PI/2,'山頂',[1,6]);gateG(16.4,25,Math.PI/2,'藏經閣',[2,5]);gateG(16.4,58,Math.PI/2,'竹林',[3,4]);gateG(27,14.2,0,'藏經閣',[6,5]);gateG(40,44,0,'竹林',[5,4]);
+  shiftBuild(32,-28.5,()=>{flat(flatShape(rectPts(-14.5,72.2,14.5,101.2)),M.forest,-.012);pathMesh(-1.3,72.2,1.3,101.2);
   // bamboo grove: dense stalks along the sides
   {const n=520,stalk=new THREE.CylinderGeometry(.07,.09,1,7),im=new THREE.InstancedMesh(stalk,std({color:0x6f9a3e,roughness:.55}),n),lf=new THREE.InstancedMesh(new THREE.ConeGeometry(.5,1.4,6),std({color:0x4f7a2e,roughness:.8}),n),o=new THREE.Object3D(),col=new THREE.Color();
-    for(let i=0;i<n;i++){const side=i%2?1:-1,xx=side*(9.4+Math.random()*4.8),zz=73.5+Math.random()*26.5,h=5+Math.random()*4;o.position.set(xx,h/2,zz);o.rotation.set((Math.random()-.5)*.08,0,(Math.random()-.5)*.08);o.scale.set(1,h,1);o.updateMatrix();im.setMatrixAt(i,o.matrix);
+    for(let i=0;i<n;i++){const side=i%2?1:-1,xx=side*(9.4+Math.random()*4.8),zz=73.5+Math.random()*26.5,h=5+Math.random()*4;if(side<0&&zz>84&&zz<89){o.position.set(0,-50,0);o.scale.set(0,0,0);o.updateMatrix();im.setMatrixAt(i,o.matrix);lf.setMatrixAt(i,o.matrix);continue;}o.position.set(xx,h/2,zz);o.rotation.set((Math.random()-.5)*.08,0,(Math.random()-.5)*.08);o.scale.set(1,h,1);o.updateMatrix();im.setMatrixAt(i,o.matrix);
       col.setHSL(.24+Math.random()*.05,.45,.32+Math.random()*.12);im.setColorAt(i,col);o.position.set(xx+(Math.random()-.5)*.6,h*(.75+Math.random()*.25),zz);o.rotation.set(Math.random()*.6,Math.random()*6,Math.random()*.6);o.scale.set(1,1,1);o.updateMatrix();lf.setMatrixAt(i,o.matrix);}
-    im.castShadow=true;lf.castShadow=true;scene.add(im);scene.add(lf);box(-14.6,73.4,-9.2,100.5);box(9.2,73.4,14.6,100.5);}
+    im.castShadow=true;lf.castShadow=true;scene.add(im);scene.add(lf);box(-14.6,73.4,-9.2,84);box(-14.6,89,-9.2,100.5);box(9.2,73.4,14.6,100.5);}
   tufts([[-9,73.5,9,100]],500);
   [[-2.2,76],[2.2,76],[-2.2,88],[2.2,88],[-2.2,98],[2.2,98]].forEach(([x,z])=>toro(x,z,.9,false,false));
   // kite stand
@@ -1037,6 +1047,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
     [[-.15,.95],[.1,1.12],[.02,.88]].forEach(([a,b])=>{const ar=mesh(cyl(.012,.012,.6,4),M.woodDark,a,b,.65,g,false);ar.rotation.x=Math.PI/2;});
     const rk=grp(-2.4,0,-1.6,g);[-.5,.5].forEach(x=>mesh(cyl(.04,.04,1.4,6),M.woodDark,x,.7,0,rk));mesh(new THREE.TorusGeometry(.7,.03,6,24,Math.PI),M.woodDark,0,.75,.1,rk).rotation.z=Math.PI/2;
     box(8.1,91.8,9.2,94.2);hit('archery',8.6,1,93,1.6,2.4,2.8);}
+  });
+  shiftBuild(32,-85.4,()=>{flat(flatShape(rectPts(-14.5,101.3,14.5,130.4)),M.gravel,-.012);pathMesh(-1.3,101.3,1.3,130.4);
   // scripture library courtyard
   {const L=grp(0,0,125.4);mesh(bx(12,.6,5,2),M.stone,0,.3,0,L);[[-5.4,-2],[5.4,-2],[-5.4,2],[5.4,2],[-1.8,2],[1.8,2]].forEach(([x,z])=>mesh(cyl(.18,.2,4,12),M.lacquer,x,2.6,z,L));
     mesh(bx(11.4,3.6,4.4,2),M.plaster,0,2.4,-.2,L);mesh(roofGeo(13.5,6.4,1.4,.35,0,4),M.tile,0,4.6,0,L);mesh(bx(10,1.8,4.2,2),M.plaster,0,5.9,-.2,L);mesh(roofGeo(11.5,5.8,1.3,.3,0,4),M.tile,0,6.8,0,L);
@@ -1057,6 +1069,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
   {const g=grp(8.6,0,119);g.rotation.y=-Math.PI/2;mesh(bx(4,3,.8,2),M.woodDark,0,1.5,0,g);for(let r=0;r<4;r++){mesh(bx(3.8,.06,.7,1),M.woodMid,0,.4+r*.7,.06,g);
       for(let i=0;i<14;i++){const sc_=mesh(cyl(.07,.07,.5,8),std({color:[0xb8322a,0x2f5a9a,0x3f7a3a,0xc89a2a][(i+r)%4],roughness:.6}),-1.7+i*.26,.52+r*.7,.15,g,false);sc_.rotation.x=Math.PI/2;}}
     box(8.1,116.8,9.2,121.2);hit('library',8.6,1.5,119,1.4,3,4.4);}
+  });
+  shiftBuild(32,-145.3,()=>{flat(flatShape(rectPts(-14.5,127.9,14.5,163)),M.stone,-.012);pathMesh(-1.3,127.9,1.3,163);
   // summit shrine: white stupa, pines, prayer flags
   {const st=grp(0,0,152.5);mesh(bx(6,.6,6,2),M.stone,0,.3,0,st);mesh(bx(4.6,.6,4.6,2),M.stone,0,.9,0,st);
     mesh(new THREE.LatheGeometry(v2([[0,0],[1.9,0],[2.05,.4],[1.95,1.4],[1.5,2.2],[.6,2.6],[0,2.65]]),32),std({color:0xf4f0e6,roughness:.6}),0,1.2,0,st);mesh(bx(1,.5,1,1),std({color:0xf4f0e6,roughness:.6}),0,4,0,st);
@@ -1079,6 +1093,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
     for(let i=0;i<14;i++){lg.beginPath();const a=Math.random()*240+8,b=Math.random()*240+8;lg.moveTo(a,b);Math.random()<.5?lg.lineTo(a+60,b):lg.lineTo(a,b+60);lg.stroke();}
     const top=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),std({map:new THREE.CanvasTexture(lc),roughness:.6}));top.rotation.x=-Math.PI/2;top.position.y=.81;g.add(top);mesh(new THREE.SphereGeometry(.06,12,8),std({color:0xf4f0f6,roughness:.15,metalness:.3}),.3,.87,.2,g);
     circ(6.5,148,1.2);hit('labyrinth',6.5,.8,148,2,1.6,2);}
+  });
   DG.rocks=grp();[[11.4,10.2,.55],[12.3,10.9,.38],[11.6,11.3,.3]].forEach(([x,z,s])=>DG.rocks.attach(rock(x,z,s,M.moss)));circ(11.8,10.7,1.1,'rocks');
   DG.chime=grp(7.6,0,-5.4);let chimeH;{mesh(cyl(.28,.32,.18,10),M.stone,0,.09,0,DG.chime);mesh(cyl(.06,.07,2.6,8),M.woodDark,0,1.38,0,DG.chime);mesh(bx(.95,.09,.09,1),M.woodDark,.4,2.62,0,DG.chime);
     chimeH=grp(.78,2.56,0,DG.chime);mesh(cyl(.01,.01,.35,4),M.rope,0,-.18,0,chimeH);mesh(new THREE.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI/2),std({color:0x2c5c6a,metalness:.6,roughness:.3,side:THREE.DoubleSide}),0,-.42,0,chimeH);mesh(new THREE.PlaneGeometry(.08,.4),M.paper,0,-.75,0,chimeH,false);}
@@ -1177,7 +1192,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   const meLab=document.createElement('div');meLab.className='lab';meLab.style.background='rgba(184,50,42,.92)';meLab.v=V3(0,0,0);$('#labels').appendChild(meLab);
   /* labels */
   const LAB=ST.map(s=>{const e=document.createElement('div');e.className='lab';$('#labels').appendChild(e);return{s,e,v:new THREE.Vector3(...s.lab)};});
-  const gateLabs=[[2,V3(0,4.7,15.4)],[3,V3(0,5,44)],[4,V3(0,5,72.45)],[5,V3(0,5,101.3)],[6,V3(0,5,129.55)]].map(([a,v])=>{const e=document.createElement('div');e.className='lab lock';e.textContent=`${AREA_NAME[a]} · opens at ${rankName(AREA_NEED[a])} rank`;$('#labels').appendChild(e);return{a,v,e};});
+  const gateLabs=[[2,V3(0,4.7,15.4)],[3,V3(0,5,44)],[4,V3(16.4,5,58)],[5,V3(16.4,5,25)],[6,V3(16.4,5,6.5)]].map(([a,v])=>{const e=document.createElement('div');e.className='lab lock';e.textContent=`${AREA_NAME[a]} · opens at ${rankName(AREA_NEED[a])} rank`;$('#labels').appendChild(e);return{a,v,e};});
 
   const dogLab=document.createElement('div');dogLab.className='lab';dogLab.style.background='rgba(255,255,255,.92)';dogLab.style.color='#2a2420';dogLab.textContent='蛋蛋';dogLab.v=V3(0,0,0);dogLab.hidden=true;$('#labels').appendChild(dogLab);
   /* petals */
@@ -1194,11 +1209,10 @@ skin:std({color:0xe2b48a,roughness:.65}),
 
   /* movement: grid path finding, hold-and-drag walking, pinch zoom */
   const P={x:0,z:9,path:[],pend:null,walk:0,face:Math.PI/2,ry:0,stepT:0,run:false};
-  function walkable(x,z){
-    if(z<=15.0)return x>-15.9&&x<15.9&&z>-18.1;
-    for(let a=2;a<=6;a++){const [z0,z1]=AREA_Z[a];if(z<z0)return areaOpen(a)&&Math.abs(x)<1.5;if(z<=z1)return areaOpen(a)&&x>-13.6&&x<13.6;}return false;}
+  function walkable(x,z){for(let a=1;a<=6;a++){const r=REG[a];if(x>r[0]&&x<r[2]&&z>r[1]&&z<r[3])return areaOpen(a);}
+    for(const c of CORR){if(x>c[1]&&x<c[3]&&z>c[2]&&z<c[4])return c[0].every(areaOpen);}return false;}
   function blocked(x,z){if(!walkable(x,z)||inPond(x,z))return true;for(const c of DFP)if((x-c[0])**2+(z-c[1])**2<(c[2]+.35)**2)return true;for(const o of OBS){if(o.r!=null){if((x-o.x)**2+(z-o.z)**2<(o.r+.35)**2)return true;}else if(x>o.x0-.35&&x<o.x1+.35&&z>o.z0-.35&&z<o.z1+.35)return true;}return false;}
-  const GX0=-16,GZ0=-18.5,CS=.5,GW=64,GH=352,GN=GW*GH,grid=new Uint8Array(GN);
+  const GX0=-16,GZ0=-18.5,CS=.5,GW=126,GH=182,GN=GW*GH,grid=new Uint8Array(GN);
   function buildGrid(){for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)grid[j*GW+i]=blocked(GX0+(i+.5)*CS,GZ0+(j+.5)*CS)?1:0;}
   const cellOf=(x,z)=>clamp(Math.floor((z-GZ0)/CS),0,GH-1)*GW+clamp(Math.floor((x-GX0)/CS),0,GW-1);
   const cX=c=>GX0+(c%GW+.5)*CS,cZ=c=>GZ0+((c/GW|0)+.5)*CS;
@@ -1235,7 +1249,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   function aimAt(cx,cy,isTap){const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
     if(isTap){const h=ray.intersectObjects(HIT).find(q=>!q.object.userData.pet||dog.visible);if(h){if(h.object.userData.pet){callDog();return;}if(h.object.userData.station==='hall'){goTo(1.9,-2.6,'hall');hideHint();return;}walkTo(ST.find(s=>s.id===h.object.userData.station));return;}}
     if(!ray.ray.intersectPlane(plane,hitP))return;let x=hitP.x,z=hitP.z;
-    for(let a=2;a<=6;a++){if(z>GATE_Z[a]-.2&&!areaOpen(a)){if(isTap)lockMsg(a);z=GATE_Z[a]-.8;x=clamp(x,a===2?-15:-13,a===2?15:13);break;}}
+    {const ar=areaAt(x,z);if(ar&&!areaOpen(ar)){if(isTap)lockMsg(ar);return;}}
     goTo(x,z,null);}
   const ptrs=new Map();let pinch0=0,zoom0=1,drag=null,lastPlan=0;
   cv.addEventListener('pointerdown',e=>{
@@ -1316,7 +1330,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   /* 蛋蛋's behaviour */
   const D={x:0,z:0,path:[],state:'idle',t:2,face:0,ry:0,walk:0,speed:3,repath:0,anim:0,on:false};
   const petbar=$('#petbar'),petMsg=$('#petMsg'),petRow=$('#petRow');let petShown=false;
-  const AREAS_B=[[1,-15,-17.5,15,14.5],[2,-13,16.8,13,43],[3,-13,45.5,13,71],[4,-8,74,8,99.5],[5,-8,102.6,8,128],[6,-8,131,8,156.5]];
+  const AREAS_B=[[1,-15,-17.5,15,14.5],[2,-13,16.8,13,43],[3,-13,45.5,13,71],[4,24,46,40,70],[5,24,18,40,42],[6,24,-13,40,10]];
   const pDist=()=>Math.hypot(P.x-D.x,P.z-D.z);
   function dogPath(tx,tz){const pth=findPath(tx,tz,D.x,D.z);if(pth&&pth.length){D.path=pth;return true;}return false;}
   function dogWander(){for(let k=0;k<25;k++){let x,z;if(Math.random()<.55){const a=Math.random()*6.28,r=3+Math.random()*11;x=P.x+Math.cos(a)*r;z=P.z+Math.sin(a)*r;}
@@ -1814,7 +1828,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   }
 
   function refresh(){
-    lanterns.forEach(l=>l.set(S.done.includes('lantern')));monkey.visible=!S.done.includes('monkey');rope.visible=!areaOpen(2);rope2.visible=!areaOpen(3);gateRopes.forEach(g=>g.r.visible=!areaOpen(g.a));buildGrid();
+    lanterns.forEach(l=>l.set(S.done.includes('lantern')));monkey.visible=!S.done.includes('monkey');rope.visible=!areaOpen(2);rope2.visible=!areaOpen(3);gateRopes.forEach(g=>g.r.visible=!g.a.every(areaOpen));buildGrid();
     {const on=ownedHas('pom')&&S.place.pom!=null&&!(PL&&PL.k==='pom');if(on&&!D.on){const q=posOf('pom');D.x=q.x+.6;D.z=q.z+.6;D.state='sit';D.t=2;D.path=[];}D.on=on;dog.visible=on&&(!IN||DIN);if(!on)hidePet();}
     Object.keys(DG).forEach(k=>{const on=ownedHas(k)&&S.place[k]!=null;WR[k].visible=on||(PL&&PL.k===k);if(on&&!(PL&&PL.k===k)){const q=posOf(k);WR[k].position.set(q.x,0,q.z);WR[k].rotation.y=q.r;}});gl.forEach(l=>l.set(true));calcDFP(PL&&PL.k);buildGrid();
     const rb=ROBES.find(r=>'robe-'+r[0]===S.robe)||ROBES[S.gender==='m'?1:0];M.robe.color.setHex(rb[3]);meLab.textContent=S.name||'You';
@@ -1848,7 +1862,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
       if(WR.fountain.visible){fountT+=dt;let ang;if(fountT<5)ang=-.35+fountT/5*.15;else if(fountT<5.25)ang=-.2+(fountT-5)/.25*.6;else if(fountT<6.2)ang=.4-(fountT-5.25)/.95*.75;else{fountT=0;ang=-.35;tipped=0;}
         if(fountT>5.2&&!tipped){tipped=1;if(Math.hypot(P.x-WR.fountain.position.x,P.z-WR.fountain.position.z)<14)sfx('clack');}tube.rotation.z=ang;}
       renderer.render(scene,CU?closeCam:cam);
-      const w=stage.clientWidth,h=stage.clientHeight;LAB.forEach(L=>project(L.e,L.v,w,h));project(hallLab,hallLab.v,w,h);gateLabs.forEach(g=>{if(!g.e.hidden)project(g.e,g.v,w,h);});meLab.v.set(P.x,1.95,P.z);project(meLab,meLab.v,w,h);{const a=P.z<=15.2?1:P.z<=44?2:P.z<=72.4?3:P.z<=101.3?4:P.z<=129.6?5:6;if(a!==curArea){curArea=a;renderHUD();toast(AREA_NAME[a],1600,true);}}dogLab.hidden=!dog.visible||Math.hypot(P.x-D.x,P.z-D.z)<2.6;if(!dogLab.hidden){dogLab.v.set(D.x,1.3,D.z);project(dogLab,dogLab.v,w,h);}
+      const w=stage.clientWidth,h=stage.clientHeight;LAB.forEach(L=>project(L.e,L.v,w,h));project(hallLab,hallLab.v,w,h);gateLabs.forEach(g=>{if(!g.e.hidden)project(g.e,g.v,w,h);});meLab.v.set(P.x,1.95,P.z);project(meLab,meLab.v,w,h);{const a=areaAt(P.x,P.z)||curArea;if(a!==curArea){curArea=a;renderHUD();toast(AREA_NAME[a],1600,true);}}dogLab.hidden=!dog.visible||Math.hypot(P.x-D.x,P.z-D.z)<2.6;if(!dogLab.hidden){dogLab.v.set(D.x,1.3,D.z);project(dogLab,dogLab.v,w,h);}
       fAcc+=dt;fN++;if(fN>=90){if(fAcc/fN>.034&&pr>1){pr=Math.max(1,pr-.25);renderer.setPixelRatio(pr);fit();}fAcc=0;fN=0;}
     }
     requestAnimationFrame(frame);
