@@ -292,6 +292,15 @@ h3.sh{font:800 20px/1.1 "Shippori Mincho",serif;margin:6px 0 0}
 @keyframes ffly{to{background-position:12px -10px,-14px 8px,8px 12px,0 0}}
 .var-rain>.cvbox::after{background:repeating-linear-gradient(105deg,transparent 0 16px,rgba(210,225,255,.38) 16px 17px);background-size:220px 220px;animation:rainfall .4s linear infinite}
 @keyframes rainfall{to{background-position:-50px 220px}}
+
+#mapBtn{display:grid;place-items:center}
+#mapPanel{position:absolute;left:10px;right:10px;bottom:10px;z-index:7;background:linear-gradient(#f4ead4,#e8dcc0);border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.45);padding:10px 10px 12px;transform:translateY(115%);transition:transform .38s cubic-bezier(.2,.8,.2,1);border:2px solid #8a5a32}
+#mapPanel.open{transform:none}
+#mapPanel .mapHead{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-family:"Shippori Mincho",serif;color:#3a2414}
+#mapPanel .mapHead b{font-size:17px}#mapPanel .mapHead .small{flex:1;font-size:12px;color:#6a5a4a;font-family:system-ui}
+#mapClose{width:32px;height:32px;border-radius:50%;border:0;background:#8a5a32;color:#fff;font-size:20px;line-height:1}
+#mapCv{display:block;width:100%;border-radius:10px;border:3px solid #6a4024;box-shadow:inset 0 0 30px rgba(60,30,10,.5);cursor:pointer;touch-action:manipulation}
+#stage.inhall #mapPanel,#stage.close #mapPanel{display:none}
 </style>
 </head>
 <body>
@@ -309,7 +318,8 @@ h3.sh{font:800 20px/1.1 "Shippori Mincho",serif;margin:6px 0 0}
   <div id="stage">
     <canvas id="world" aria-label="Temple grounds. Tap to walk."></canvas>
     <div id="labels"></div>
-    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="mapBtn" aria-label="Open the temple map"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#e8d8b0" stroke="#5a3a20" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#5a3a20" stroke-width="1.4"/><circle cx="12" cy="11" r="1.8" fill="#b8322a"/></svg></button></div>
+    <div id="mapPanel" aria-hidden="true"><div class="mapHead"><b>地圖 · Temple map</b><span class="small">Tap an open courtyard to walk there</span><button id="mapClose" aria-label="Close the map">×</button></div><canvas id="mapCv"></canvas></div>
     <div id="hint">Tap the ground to walk, tap a building to visit</div>
     <div id="toast" hidden></div>
     <div id="prompt" hidden><button class="btn pri" id="enterBtn"></button></div>
@@ -540,28 +550,28 @@ const ST=[
   {id:'kitchen',name:'Temple Kitchen',short:'Kitchen',verb:'Prepare the vegetables',p:[3.5,61.4],lab:[4.5,8,56.8],area:3},
   {id:'lotusboat',name:'Lotus Boat',short:'Boat',verb:'Paddle among the lotus',p:[57.5,-2.2],lab:[57.5,2.4,-6.6],area:7},
   {id:'bloom',name:'Lotus Bloom',short:'Bloom',verb:'Catch the blooms',p:[73.5,-4.3],lab:[73.5,2.4,-7.4],area:7},
-  {id:'koi_s',name:'Koi at Dusk',short:'Koi',verb:'Feed the koi at dusk',p:[57.5,.9],lab:[57.5,2.2,4],area:7},
-  {id:'lantern_s',name:'Floating Lanterns',short:'Lanterns',verb:'Light floating lanterns',p:[73.5,2.1],lab:[73.5,2.2,5],area:7},
+  {id:'pondcards',name:'Pond Memory',short:'Memory',verb:'Turn over the pond cards',p:[57.5,.9],lab:[57.5,2.2,4],area:7},
+  {id:'tilepuzzle',name:'Lotus Painting',short:'Puzzle',verb:'Restore the painting',p:[73.5,2.1],lab:[73.5,2.2,5],area:7},
   {id:'lilyhop',name:'Lily Hop',short:'Hop',verb:'Hop across the lilies',p:[63.2,21.5],lab:[60.5,2.2,21.5],area:8},
   {id:'fanpaint',name:'Fan Painting',short:'Fans',verb:'Paint summer fans',p:[71.6,22],lab:[73.5,3.3,22],area:8},
-  {id:'skip_s',name:'Willow Shore',short:'Stones',verb:'Skip stones at dusk',p:[62.4,36.5],lab:[60.8,2,36.5],area:8},
-  {id:'kite_s',name:'Storm Kites',short:'Kite',verb:'Fly a kite in the rain',p:[71.9,36.5],lab:[73.5,4.8,36.5],area:8},
+  {id:'jianzi',name:'Jianzi Ground',short:'Jianzi',verb:'Kick the shuttlecock',p:[62.4,36.5],lab:[60.8,2,36.5],area:8},
+  {id:'runner',name:'Willow Run',short:'Run',verb:'Race along the bank',p:[71.9,36.5],lab:[73.5,4.8,36.5],area:8},
   {id:'dragonboat',name:'Dragon Boat Race',short:'Race',verb:'Race the dragon boat',p:[59,51],lab:[56,2.6,51],area:9},
   {id:'zongzi',name:'Zongzi Table',short:'Zongzi',verb:'Wrap zongzi',p:[71.4,50.5],lab:[73.5,2.6,50.5],area:9},
-  {id:'archery_s',name:'Festival Archery',short:'Archery',verb:'Shoot at dusk',p:[70.6,66],lab:[73.5,3,66],area:9},
-  {id:'bell_s',name:'Festival Drum',short:'Drum',verb:'Beat the festival drum',p:[62.5,66],lab:[60.5,3.4,66],area:9},
+  {id:'guzheng',name:'Guzheng Stage',short:'Guzheng',verb:'Play the guzheng',p:[70.6,66],lab:[73.5,3,66],area:9},
+  {id:'riddles',name:'Lantern Riddles',short:'Riddles',verb:'Solve the lantern riddles',p:[62.5,66],lab:[60.5,3.4,66],area:9},
   {id:'teastall',name:'Cooling Tea Stall',short:'Tea',verb:'Serve cooling tea',p:[89.5,52.3],lab:[89.5,3.4,50],area:10},
   {id:'melon',name:'Fruit Stall',short:'Melons',verb:'Slice summer fruit',p:[106.5,52.3],lab:[106.5,3.4,50],area:10},
-  {id:'harvest_s',name:'Rainy Harvest',short:'Harvest',verb:'Harvest in the rain',p:[89.5,68],lab:[89.5,3.4,66],area:10},
-  {id:'monkey_s',name:'Market Offerings',short:'Altar',verb:'Guard the offerings',p:[106.5,68],lab:[106.5,3.4,66],area:10},
+  {id:'abacus',name:'Market Abacus',short:'Abacus',verb:'Total the baskets',p:[89.5,68],lab:[89.5,3.4,66],area:10},
+  {id:'sorter',name:'Tea Sorting',short:'Sort',verb:'Sort the tea leaves',p:[106.5,68],lab:[106.5,3.4,66],area:10},
   {id:'fireflies',name:'Firefly Meadow',short:'Fireflies',verb:'Gather fireflies',p:[92.2,22],lab:[90.5,3,22],area:11},
   {id:'stormcatch',name:'Rain Barrels',short:'Storm',verb:'Catch the summer rain',p:[103.3,22.3],lab:[105.5,2.4,22.3],area:11},
-  {id:'meditate_s',name:'Moon Stone',short:'Meditate',verb:'Meditate under the moon',p:[92.3,38],lab:[90.5,2,38],area:11},
-  {id:'labyrinth_s',name:'Hedge Maze',short:'Maze',verb:'Roll the pearl at night',p:[103.2,38],lab:[105.5,2,38],area:11},
+  {id:'hidden',name:'Cricket Meadow',short:'Crickets',verb:'Find the crickets',p:[92.3,38],lab:[90.5,2,38],area:11},
+  {id:'pachinko',name:'Old Oak',short:'Acorns',verb:'Drop acorns for the squirrels',p:[103.2,38],lab:[105.5,2,38],area:11},
   {id:'silk',name:'Cloud Loom',short:'Silk',verb:'Weave summer silk',p:[92.5,-4],lab:[90.5,2.8,-4],area:12},
   {id:'bridge',name:'Zigzag Bridge',short:'Bridge',verb:'Build the bridge',p:[102.3,-4],lab:[105.5,2,-4],area:12},
-  {id:'cairn_s',name:'Rain Cairn',short:'Cairn',verb:'Stack stones in the rain',p:[92.3,6],lab:[90.5,2.2,6],area:12},
-  {id:'mosaic_s',name:'Jade Mosaic',short:'Mosaic',verb:'Restore the jade mosaic',p:[103.6,6],lab:[105.5,3,6],area:12}
+  {id:'match3',name:'Spool Rack',short:'Spools',verb:'Wind the silk spools',p:[92.3,6],lab:[90.5,2.2,6],area:12},
+  {id:'dyevat',name:'Dye Vats',short:'Dye',verb:'Dye the silk',p:[103.2,6],lab:[105.5,2.2,6],area:12}
 ];
 ST.forEach(s=>{const o=AREA_OFF[s.area];if(o){s.p=[s.p[0]+o[0],s.p[1]+o[1]];s.lab=[s.lab[0]+o[0],s.lab[1],s.lab[2]+o[1]];}});
 const tasks=()=>ST.filter(s=>areaOpen(s.area));
@@ -1272,9 +1282,9 @@ skin:std({color:0xe2b48a,roughness:.65}),
     {const g=grp(73.5,0,-7.5);[[0,0],[-1,.9],[1,.9]].forEach(([a,b])=>{mesh(cyl(.55,.42,.7,16),std({color:0x2f5a9a,roughness:.25}),a,.35,b,g);mesh(cyl(.5,.5,.04,16),M.water,a,.7,b,g,false);
       const fl=grp(a,.76,b,g);for(let k=0;k<9;k++){const p=mesh(new THREE.SphereGeometry(1,8,6),M2.pinkF,Math.cos(k*.7)*.11,.12,Math.sin(k*.7)*.11,fl,false);p.scale.set(.07,.16,.04);p.rotation.y=-k*.7;p.rotateX(-.4);}});
       circ(73.5,-7,1.6);hit('bloom',73.5,.8,-7,3,1.6,3);}
-    {const g=grp(57.5,0,5);for(let i=0;i<5;i++){const k=mesh(bx(1.4,.15,.6,1),M.woodMid,(i%2?.45:-.45),.45,-i*.55,g);k.rotation.y=i%2?.5:-.5;}P2_(57.5,3.8,2.2,1.6);hit('koi_s',57.5,.8,4,3.2,1.6,3);}
+    {const g=grp(57.5,0,5);for(let i=0;i<5;i++){const k=mesh(bx(1.4,.15,.6,1),M.woodMid,(i%2?.45:-.45),.45,-i*.55,g);k.rotation.y=i%2?.5:-.5;}P2_(57.5,3.8,2.2,1.6);hit('pondcards',57.5,.8,4,3.2,1.6,3);}
     {const g=grp(73.5,0,5);for(let i=0;i<6;i++){const b=grp((i%3-1)*1.1,.06,(i/3|0)*1.1-.5,g);mesh(cyl(.18,.2,.08,8),M.woodMid,0,0,0,b);mesh(cyl(.12,.15,.3,8),std({color:0xffe8b0,emissive:0xffb040,emissiveIntensity:.9}),0,.2,0,b,false);}
-      P2_(73.5,5,2.2,1.6);hit('lantern_s',73.5,.8,5,3.2,1.6,3);}
+      P2_(73.5,5,2.2,1.6);hit('tilepuzzle',73.5,.8,5,3.2,1.6,3);}
     pav(65,-12.2,3,2.4,0);box(63,-13.8,67,-10.6);
     // ===== 8 · 柳岸 Willow Bank (65,30) =====
     {const pts=[];for(let i=0;i<=24;i++){const z=16.7+i*(26.4/24);pts.push([51.2+Math.sin(i*.5)*.6,z]);}const sh=[...pts,...pts.slice().reverse().map(([x,z])=>[x+4.2,z])];flat(flatShape(sh),M.pondBed,.004);flat(flatShape(sh),M.water,.03);box(50.6,16.7,55.8,43.1);}
@@ -1283,9 +1293,9 @@ skin:std({color:0xe2b48a,roughness:.65}),
       const fr=mesh(new THREE.SphereGeometry(.18,12,8),std({color:0x4a9a3a,roughness:.5}),-.6,.2,.2,g);fr.scale.set(1,.7,1.2);hit('lilyhop',60.5,.8,21.5,3.4,1.6,2.8);}
     {const g=grp(73.5,0,22);mesh(bx(2,.8,1,1),M.woodMid,0,.4,0,g);for(let i=0;i<3;i++){const f=grp(-.6+i*.6,.82,0,g);f.rotation.x=-1.2;mesh(new THREE.CircleGeometry(.4,16,0,Math.PI),std({color:[0xf8f1de,0xf4d8c8,0xe8eef8][i],side:THREE.DoubleSide,roughness:.8}),0,0,0,f,false);}
       mesh(cyl(.6,.6,.05,16),std({color:0xc8402a,roughness:.7}),0,2.4,0,g);mesh(cyl(.03,.03,2.4,6),M.woodDark,0,1.2,0,g);circ(73.5,22,1.2);hit('fanpaint',73.5,1,22,2.4,2,1.6);}
-    {const g=grp(60.8,0,36.5);for(let i=0;i<30;i++)mesh(new THREE.SphereGeometry(.08+R()*.08,6,5),M.stone,(R()-.5)*2.2,.05,(R()-.5)*1.6,g,false);hit('skip_s',60.8,.6,36.5,3,1.2,2.4);}
+    {const g=grp(60.8,0,36.5);for(let i=0;i<30;i++)mesh(new THREE.SphereGeometry(.08+R()*.08,6,5),M.stone,(R()-.5)*2.2,.05,(R()-.5)*1.6,g,false);hit('jianzi',60.8,.6,36.5,3,1.2,2.4);}
     {const g=grp(73.5,0,36.5);mesh(cyl(.08,.1,3.6,8),M.woodDark,0,1.8,0,g);const k=grp(.9,4.2,-.4,g);k.rotation.set(.2,.5,.3);const ks=new THREE.Shape();ks.moveTo(0,.6);ks.lineTo(.42,0);ks.lineTo(0,-.7);ks.lineTo(-.42,0);ks.closePath();
-      mesh(new THREE.ShapeGeometry(ks),std({color:0x2f8a9a,roughness:.6,side:THREE.DoubleSide}),0,0,0,k,false);circ(73.5,36.5,.5);hit('kite_s',73.5,2,36.5,2,4,2);}
+      mesh(new THREE.ShapeGeometry(ks),std({color:0x2f8a9a,roughness:.6,side:THREE.DoubleSide}),0,0,0,k,false);circ(73.5,36.5,.5);hit('runner',73.5,2,36.5,2,4,2);}
     pav(69,30,2.6,2.6,0);box(67.4,28.4,70.6,31.6);
     // ===== 9 · 龍舟渡 Dragon Boat Pier (65,58) =====
     {const sh=rectPts(50.8,46,57,71);flat(flatShape(sh),M.pondBed,.004);flat(flatShape(sh),M.water,.03);box(50.6,45.6,57,71.6);mesh(bx(1.6,.25,6,1),M2.pier,57.6,.12,51,scene);
@@ -1294,18 +1304,16 @@ skin:std({color:0xe2b48a,roughness:.65}),
     for(let z=48;z<=70;z+=5.5){[56.8].forEach(x=>{const fl=grp(x,0,z);mesh(cyl(.04,.04,3,6),M.woodDark,0,1.5,0,fl);const f=mesh(new THREE.PlaneGeometry(.6,1),std({color:[0xb8322a,0xe0b04a,0x2f8a5a][(z|0)%3],side:THREE.DoubleSide}),.32,2.5,0,fl,false);});}
     {const g=grp(73.5,0,50.5);mesh(bx(2.2,.8,1.1,1),M.woodMid,0,.4,0,g);for(let i=0;i<9;i++){const z_=mesh(new THREE.TetrahedronGeometry(.17,0),std({color:0x5f9a3a,roughness:.6}),-.8+(i%5)*.4,.92+(i>4?.18:0),(i>4?.1:-.1),g);z_.rotation.set(R(),R(),R());}
       mesh(cyl(.35,.35,.4,12),std({color:0xc8a070,roughness:.9}),.7,1,0,g);circ(73.5,50.5,1.3);hit('zongzi',73.5,1,50.5,2.6,2,1.6);}
-    {const g=grp(73.5,0,66);g.rotation.y=-Math.PI/2;mesh(bx(2.2,1.6,.8,1),std({color:0xc9a46a,roughness:1}),0,.8,0,g);const tc=C(256),tg=tc.getContext('2d');['#f4f0e6','#2f8a5a','#3a6ad8','#d8402a','#f2c64a'].forEach((c,i)=>{tg.fillStyle=c;tg.beginPath();tg.arc(128,128,124-i*24,0,7);tg.fill();});
-      const tm_=new THREE.Mesh(new THREE.CircleGeometry(.62,32),std({map:new THREE.CanvasTexture(tc),roughness:.8}));tm_.position.set(0,1.0,.41);g.add(tm_);box(73,64.8,74.2,67.2);hit('archery_s',73.5,1,66,1.6,2.4,2.8);}
-    {const g=grp(60.5,0,66);mesh(cyl(.9,.9,1.1,24),std({color:0xb8322a,roughness:.5}),0,1.5,0,g).rotation.x=Math.PI/2;[-1,1].forEach(s_=>mesh(cyl(.92,.92,.06,24),std({color:0xf4e8d0,roughness:.8}),0,1.5,s_*.56,g).rotation.x=Math.PI/2);
-      [[-.8,-.8],[.8,-.8]].forEach(([a])=>mesh(bx(.15,2.4,.15,1),M.woodDark,a,1.2,0,g));mesh(bx(1.9,.15,.15,1),M.woodDark,0,2.4,0,g);circ(60.5,66,1.1);hit('bell_s',60.5,1.4,66,2.2,2.8,1.6);}
+    {const g=grp(73.5,0,66);mesh(bx(1.2,.7,3.4,1),M.woodDark,0,.35,0,g);mesh(bx(.9,.12,3.2,1),std({color:0x6a3a1e,roughness:.35}),0,.76,0,g);for(let i=0;i<8;i++)mesh(bx(.012,.012,3,1),std({color:0xf4ead8}),-.35+i*.1,.84,0,g,false);mesh(cyl(.32,.32,.42,12),std({color:0x8a2a1c,roughness:.6}),-1.1,.21,1.4,g);box(72.9,64.3,74.1,67.7);hit('guzheng',73.5,1,66,1.6,2,3.6);}
+    {const g=grp(60.5,0,66);[-1.4,1.4].forEach(a=>mesh(cyl(.07,.08,2.8,8),M.woodDark,a,1.4,0,g));mesh(bx(3.2,.14,.14,1),M.woodDark,0,2.8,0,g);[-.8,0,.8].forEach(a=>{const l=mesh(new THREE.SphereGeometry(.3,14,10),M.redLantern,a,2.2,0,g,false);l.scale.y=1.2;mesh(bx(.18,.4,.01,1),M.paper,a,1.62,.02,g,false);});circ(59.1,66,.3);circ(61.9,66,.3);hit('riddles',60.5,1.6,66,3.2,3,1);}
     pav(69,58,3,2.4,0);box(67.2,56.6,70.8,59.4);tufts([[58,45,80,71]],260);flowers(76,46,80,71,140,[0xf4a8c0,0xffffff]);
     // ===== 10 · 涼茶舖 Summer Market (98,58) =====
     const stall=(x,z,col,ry)=>{const g=grp(x,0,z);g.rotation.y=ry||0;mesh(bx(2.4,.9,1.2,1),M.woodMid,0,.45,0,g);[[-1.1,-.5],[1.1,-.5],[-1.1,.5],[1.1,.5]].forEach(([a,b])=>mesh(cyl(.05,.05,2.4,6),M.woodDark,a,1.2,b,g));
       for(let i=0;i<6;i++)mesh(bx(.42,.04,1.6,1),std({color:i%2?col:0xf4ead4,roughness:.8,side:THREE.DoubleSide}),-1.05+i*.42,2.45,.1,g,false).rotation.x=.25;return g;};
     {const g=stall(89.5,50,0x2f8a5a);for(let i=0;i<5;i++)mesh(cyl(.12,.1,.3,10),std({color:[0xf2d24a,0x5fae5a,0xd8902a,0xcfe8f2,0xd83a2a][i],roughness:.3,transparent:true,opacity:.85}),-.8+i*.4,1.05,0,g);box(88.2,49.3,90.8,50.7);hit('teastall',89.5,1,50,2.8,2.4,1.8);}
     {const g=stall(106.5,50,0x3f8a3a);for(let i=0;i<7;i++){const m_=mesh(new THREE.SphereGeometry(.24,12,10),std({color:0x3f8a3a,roughness:.5}),-.8+(i%4)*.5,1.12+(i>3?.2:0),(i>3?0:.1),g);m_.scale.set(1,.85,1.15);}box(105.2,49.3,107.8,50.7);hit('melon',106.5,1,50,2.8,2.4,1.8);}
-    {const g=stall(89.5,66,0xd8902a);[[0xd83a2a,-.6],[0xf2b030,0],[0x5f9a3a,.6]].forEach(([c,a])=>{mesh(cyl(.3,.22,.3,12),std({color:0xc8a070,roughness:1}),a,1.05,0,g);for(let k=0;k<4;k++)mesh(new THREE.SphereGeometry(.09,8,6),std({color:c}),a+(k%2-.5)*.14,1.25,(k>1?.08:-.08),g);});box(88.2,65.3,90.8,66.7);hit('harvest_s',89.5,1,66,2.8,2.4,1.8);}
-    {const g=stall(106.5,66,0xb8322a);for(let i=0;i<4;i++)mesh(new THREE.SphereGeometry(.12,10,8),std({color:0xf39a2b}),-.4+i*.25,1.04,0,g);mesh(cyl(.25,.3,.2,10),M.bronze,.6,1,0,g);box(105.2,65.3,107.8,66.7);hit('monkey_s',106.5,1,66,2.8,2.4,1.8);}
+    {const g=stall(89.5,66,0xd8902a);[[0xd83a2a,-.6],[0xf2b030,0],[0x5f9a3a,.6]].forEach(([c,a])=>{mesh(cyl(.3,.22,.3,12),std({color:0xc8a070,roughness:1}),a,1.05,0,g);for(let k=0;k<4;k++)mesh(new THREE.SphereGeometry(.09,8,6),std({color:c}),a+(k%2-.5)*.14,1.25,(k>1?.08:-.08),g);});box(88.2,65.3,90.8,66.7);hit('abacus',89.5,1,66,2.8,2.4,1.8);}
+    {const g=stall(106.5,66,0xb8322a);for(let i=0;i<4;i++)mesh(new THREE.SphereGeometry(.12,10,8),std({color:0xf39a2b}),-.4+i*.25,1.04,0,g);mesh(cyl(.25,.3,.2,10),M.bronze,.6,1,0,g);box(105.2,65.3,107.8,66.7);hit('sorter',106.5,1,66,2.8,2.4,1.8);}
     for(let i=0;i<14;i++){const lg=grp(86+i*1.9,3.4,58);mesh(new THREE.SphereGeometry(.2,10,8),M.redLantern,0,0,0,lg,false).scale.y=1.2;}
     [[86,47],[110,47],[86,70],[110,70]].forEach(([x,z])=>willowT(x,z,.9));
     // ===== 11 · 螢火林 Firefly Wood (98,30) =====
@@ -1315,8 +1323,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
     {const g=grp(90.5,0,22);mesh(cyl(.06,.06,1.6,6),M.woodDark,0,.8,0,g);const j=mesh(cyl(.25,.25,.5,14),std({color:0xd8f0ff,roughness:.05,transparent:true,opacity:.35}),0,1.85,0,g);mesh(new THREE.SphereGeometry(.12,10,8),M2.glow,0,1.85,0,g,false);
       const pl_=new THREE.PointLight(0xd8ff80,.8,6,2);pl_.position.set(0,1.9,0);g.add(pl_);circ(90.5,22,.5);hit('fireflies',90.5,1.2,22,1.6,2.6,1.6);}
     {const g=grp(105.5,0,22);[[-.6,0],[.6,0],[0,.8]].forEach(([a,b])=>{mesh(cyl(.42,.36,.95,14),M.woodMid,a,.475,b,g);mesh(cyl(.4,.4,.04,14),M.water,a,.94,b,g,false);[0.2,.75].forEach(y=>mesh(new THREE.TorusGeometry(.4,.025,6,20),M.black,a,y,b,g).rotation.x=Math.PI/2);});circ(105.5,22.3,1.3);hit('stormcatch',105.5,.8,22.3,2.6,1.8,2.6);}
-    {const g=grp(90.5,0,38);mesh(new THREE.CylinderGeometry(.7,.8,.45,10),M.moss,0,.22,0,g);mesh(new THREE.CylinderGeometry(.35,.35,.08,16),std({color:0x7a5a9a,roughness:1}),0,.5,0,g);circ(90.5,38,.9);hit('meditate_s',90.5,.6,38,2,1.4,2);}
-    {const g=grp(105.5,0,38);for(let i=0;i<6;i++){mesh(bx(2.4,.7,.35,1),std({color:0x3a6a32,roughness:1}),0,.35,-1+i*.4,g).position.x=(i%2?.3:-.3);}circ(105.5,38,1.4);hit('labyrinth_s',105.5,.6,38,2.8,1.4,2.8);}
+    {const g=grp(90.5,0,38);mesh(new THREE.CylinderGeometry(.7,.8,.45,10),M.moss,0,.22,0,g);mesh(new THREE.CylinderGeometry(.35,.35,.08,16),std({color:0x7a5a9a,roughness:1}),0,.5,0,g);circ(90.5,38,.9);hit('hidden',90.5,.6,38,2,1.4,2);}
+    {pine(106.6,38,1);const g=grp(104.7,0,38.5);mesh(cyl(.35,.3,.4,12),std({color:0xc8a070,roughness:1}),0,.2,0,g);for(let i=0;i<8;i++)mesh(new THREE.SphereGeometry(.07,8,6),std({color:0xa8723a}),(i%4-1.5)*.12,.42,(i>3?.08:-.08),g);hit('pachinko',105.5,1.2,38,2.4,2.6,2.4);}
     // ===== 12 · 織雲閣 Cloud Loom Pavilion (98,-1.5) =====
     {const L=grp(98,0,-12.5);mesh(bx(11,.6,4.4,2),M.stone,0,.3,0,L);[[-4.8,-1.8],[4.8,-1.8],[-4.8,1.8],[4.8,1.8],[-1.6,1.8],[1.6,1.8]].forEach(([x,z])=>mesh(cyl(.18,.2,3.8,12),M.verm,x,2.5,z,L));
       mesh(bx(10.4,3.4,3.8,2),M2.white,0,2.3,-.2,L);mesh(roofGeo(12.6,6,1.4,.35,0,4),M2.jade,0,4.4,0,L);const pq=plaque('織雲閣',2.2,.7,false);pq.position.set(0,3.9,1.75);L.add(pq);box(92.2,-15,103.8,-10);}
@@ -1324,9 +1332,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
     {const g=grp(90.5,0,-4);mesh(bx(2,.12,1.4,1),M.woodDark,0,1.2,0,g);[[-.9,-.6],[.9,-.6],[-.9,.6],[.9,.6]].forEach(([a,b])=>mesh(bx(.1,1.2,.1,1),M.woodDark,a,.6,b,g));
       for(let i=0;i<5;i++)mesh(bx(1.8,.02,.2,1),std({color:[0xb8322a,0x2f5a9a,0xe0b04a,0x3f8a5a,0xe88aa8][i]}),0,1.27,-.5+i*.25,g,false);mesh(bx(.1,1,.1,1),M.woodDark,0,1.7,-.6,g);circ(90.5,-4,1.2);hit('silk',90.5,1,-4,2.4,2.2,1.8);}
     {P2_(105.5,-4,2.4,1.7);[[-1.4,0],[0,.3],[1.4,0]].forEach(([a,b])=>mesh(cyl(.3,.35,.6,8),M.stone,105.5+a,.3,-4+b));const pl_=mesh(bx(1.5,.08,.3,1),M.woodMid,104.8,.64,-3.9);pl_.rotation.y=.2;hit('bridge',105.5,.6,-4,4,1.2,3);}
-    {const g=grp(90.5,0,6);let y=0;[[.6,.3],[.48,.26],[.38,.24],[.28,.2]].forEach(([r,h],i)=>{const st=mesh(new THREE.SphereGeometry(1,12,8),i%2?M.stone:M.moss,0,y+h/2,0,g);st.scale.set(r,h/2,r*.85);y+=h*.85;});circ(90.5,6,.8);hit('cairn_s',90.5,.6,6,1.6,1.4,1.6);}
-    {const g=grp(105.5,0,6);g.rotation.y=-Math.PI/2;mesh(bx(3,2.4,.3,1),M2.white,0,1.2,0,g);const mc=C(256,192),mg=mc.getContext('2d');for(let i=0;i<48;i++){mg.fillStyle=['#2f8a9a','#5fa89a','#e0b04a','#f4a8c0','#3a6ad8'][i%5];mg.fillRect((i%8)*32,(i/8|0)*32,31,31);}
-      const mp=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.9),std({map:new THREE.CanvasTexture(mc),roughness:.4}));mp.position.set(0,1.25,.16);g.add(mp);box(105.2,4.4,105.9,7.6);hit('mosaic_s',105.5,1.2,6,1,2.4,3.2);}
+    {const g=grp(90.5,0,6);mesh(bx(1.8,.1,.8,1),M.woodDark,0,1,0,g);[[-.8,-.35],[.8,-.35],[-.8,.35],[.8,.35]].forEach(([a,b])=>mesh(bx(.08,1,.08,1),M.woodDark,a,.5,b,g));[0xb8322a,0x2f5a9a,0xe0b04a,0x3f8a5a,0x8a3a8a].forEach((c,i)=>mesh(cyl(.12,.12,.3,12),std({color:c,roughness:.4}),-.6+i*.3,1.2,0,g));circ(90.5,6,1);hit('match3',90.5,.8,6,2,1.8,1.4);}
+    {const g=grp(105.5,0,6);[[0xc8281c,-1.1],[0xf2c020,0],[0x2a50a0,1.1]].forEach(([c,z])=>{mesh(cyl(.5,.45,.7,20),M.woodMid,0,.35,z,g);mesh(cyl(.47,.47,.02,20),std({color:c,roughness:.1}),0,.7,z,g,false);});circ(105.5,6,1.6);hit('dyevat',105.5,.6,6,1.4,1.4,3.6);}
     tufts([[84,-14,112,11]],200);
   }
   const LAB=ST.map(s=>{const e=document.createElement('div');e.className='lab';$('#labels').appendChild(e);return{s,e,v:new THREE.Vector3(...s.lab)};});
@@ -1343,6 +1350,28 @@ skin:std({color:0xe2b48a,roughness:.65}),
   const ro=new ResizeObserver(fit);ro.observe(stage);fit();
   const setZoom=z=>{zoom=clamp(z,.55,2.2);cam.zoom=zoom;cam.updateProjectionMatrix();};
   $('#zin').onclick=()=>setZoom(zoom*1.25);$('#zout').onclick=()=>setZoom(zoom/1.25);
+
+  /* pull-out temple map: an overhead render of the real temple, tap an open courtyard to walk there */
+  {const MB=[-17.5,-20,116,74],MW=1336,MH=940,mp=$('#mapPanel'),mc=$('#mapCv'),mx=mc.getContext('2d');let mimg=null,mraf=0,mopen=false;
+    const toM=(x,z)=>[(x-MB[0])/(MB[2]-MB[0]),(z-MB[1])/(MB[3]-MB[1])];
+    function shotMap(){const rt=new THREE.WebGLRenderTarget(MW,MH);rt.texture.encoding=THREE.sRGBEncoding;const oc=new THREE.OrthographicCamera(MB[0],MB[2],-MB[1],-MB[3],1,400);oc.position.set(0,150,0);oc.up.set(0,0,-1);oc.lookAt(0,0,0);
+      const fog=scene.fog,pv=player.visible,dv=dog.visible;scene.fog=null;player.visible=false;dog.visible=false;renderer.setRenderTarget(rt);renderer.render(scene,oc);const buf=new Uint8Array(MW*MH*4);renderer.readRenderTargetPixels(rt,0,0,MW,MH,buf);renderer.setRenderTarget(null);scene.fog=fog;player.visible=pv;dog.visible=dv;rt.dispose();
+      const c=document.createElement('canvas');c.width=MW;c.height=MH;const g=c.getContext('2d'),im=g.createImageData(MW,MH);for(let y=0;y<MH;y++){const sr=(MH-1-y)*MW*4;im.data.set(buf.subarray(sr,sr+MW*4),y*MW*4);}g.putImageData(im,0,0);
+      g.globalCompositeOperation='multiply';g.fillStyle='#f2e2c0';g.fillRect(0,0,MW,MH);g.globalCompositeOperation='source-over';const vg=g.createRadialGradient(MW/2,MH/2,MH*.3,MW/2,MH/2,MW*.7);vg.addColorStop(0,'rgba(80,50,20,0)');vg.addColorStop(1,'rgba(80,50,20,.45)');g.fillStyle=vg;g.fillRect(0,0,MW,MH);return c;}
+    const pill=(t,X,Y,fs,bg,fg)=>{mx.font=`700 ${fs}px system-ui`;const w=mx.measureText(t).width+fs;mx.fillStyle=bg;mx.beginPath();mx.roundRect?mx.roundRect(X-w/2,Y-fs*.85,w,fs*1.7,fs*.85):mx.rect(X-w/2,Y-fs*.85,w,fs*1.7);mx.fill();mx.fillStyle=fg;mx.textAlign='center';mx.textBaseline='middle';mx.fillText(t,X,Y+1);};
+    function drawMap(t){const W=mc.width,H=mc.height,fs=Math.max(10,W/52);mx.drawImage(mimg,0,0,W,H);
+      for(let a=1;a<REG.length;a++){const r=REG[a],[u0,v0]=toM(r[0],r[1]),[u1,v1]=toM(r[2],r[3]),X0=u0*W,Y0=v0*H,X1=u1*W,Y1=v1*H,cx=(X0+X1)/2,cy=(Y0+Y1)/2;
+        if(!areaOpen(a)){mx.fillStyle='rgba(30,20,14,.66)';mx.fillRect(X0,Y0,X1-X0,Y1-Y0);pill('🔒 '+AREA_NAME[a],cx,cy-fs,fs*.9,'rgba(250,240,220,.9)','#5a4030');mx.font=`600 ${fs*.8}px system-ui`;mx.fillStyle='#f4e8d0';mx.textAlign='center';mx.fillText(`${rankName(AREA_NEED[a])} rank · ${AREA_NEED[a]}`,cx,cy+fs*.9);}
+        else pill(AREA_NAME[a],cx,cy,fs,'rgba(184,50,42,.9)','#fff');}
+      [[-16.4,48.4,'春 Region 1 · Spring'],[48.4,114.4,'夏 Region 2 · Summer']].forEach(([x0,x1,tx])=>{const [u0,v0]=toM(x0,-18.6),[u1,v1]=toM(x1,72.6);mx.setLineDash([fs*.6,fs*.4]);mx.strokeStyle='rgba(200,150,60,.95)';mx.lineWidth=Math.max(2,W/400);mx.strokeRect(u0*W,v0*H,(u1-u0)*W,(v1-v0)*H);mx.setLineDash([]);pill(tx,(u0+u1)/2*W,v0*H+fs*1.1,fs*.85,'rgba(58,36,20,.88)','#f2d27a');});
+      {const [u,v]=toM(1.9,-6);pill('殿',u*W,v*H,fs*.9,'rgba(224,176,74,.95)','#3a2414');}
+      const [u,v]=toM(P.x,P.z),X=u*W,Y=v*H,pl_=1+.35*Math.sin(t/200);mx.fillStyle='rgba(184,50,42,.25)';mx.beginPath();mx.arc(X,Y,fs*1.3*pl_,0,7);mx.fill();mx.fillStyle='#b8322a';mx.strokeStyle='#fff';mx.lineWidth=3;mx.beginPath();mx.arc(X,Y,fs*.55,0,7);mx.fill();mx.stroke();pill('You',X,Y-fs*1.6,fs*.8,'#fff','#b8322a');}
+    function loop(t){if(!mopen)return;drawMap(t);mraf=requestAnimationFrame(loop);}
+    let mT=0,mTot=-1;function openMap(){if(IN||PL)return;if(!mimg||Date.now()-mT>120e3||mTot!==S.total){try{mimg=shotMap();mT=Date.now();mTot=S.total;}catch(e){console.error(e);return;}}const w=mp.clientWidth-20||320,dp=Math.min(2,window.devicePixelRatio||1);mc.width=Math.round(w*dp);mc.height=Math.round(w*dp*MH/MW);mopen=true;mp.classList.add('open');mp.setAttribute('aria-hidden','false');cancelAnimationFrame(mraf);mraf=requestAnimationFrame(loop);sfx('pluck',440);}
+    function closeMap(){mopen=false;mp.classList.remove('open');mp.setAttribute('aria-hidden','true');cancelAnimationFrame(mraf);}
+    $('#mapBtn').onclick=()=>mopen?closeMap():openMap();$('#mapClose').onclick=closeMap;
+    mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height,x=MB[0]+u*(MB[2]-MB[0]),z=MB[1]+v*(MB[3]-MB[1]),a=areaAt(x,z);if(!a)return;
+      if(!areaOpen(a)){lockMsg(a);sfx('bad');return;}const b=AREAS_B.find(q=>q[0]===a),tx=(b[1]+b[3])/2,tz=(b[2]+b[4])/2;closeMap();goTo(tx,tz,null);toast(`Walking to the ${AREA_NAME[a]}`,1800,true);});}
   cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*(e.deltaY<0?1.1:1/1.1));},{passive:false});
 
   /* movement: grid path finding, hold-and-drag walking, pinch zoom */
@@ -3888,6 +3917,28 @@ M_.shuttle=g=>{const geo=new THREE.SphereGeometry(1,24,12);geo.scale(1.6,.32,.38
 M_.pier=g=>{const m=std({map:tex(noiseC(256,'#8f8b83',['rgb(110,106,98)','rgb(170,166,156)'],260,.5),1,3),roughness:.9});mesh(box(1,6,1),m,0,-3,0,g);mesh(box(1.1,.15,1.1),std({color:col('#a8a294'),roughness:.8}),0,.07,0,g);};
 M_.plank=g=>{mesh(box(4,.12,.5),MT.woodLt,0,0,0,g);};
 M_.fan=g=>{};
+M_.jianzi=g=>{for(let i=0;i<4;i++)mesh(cyl(.32,.32,.05,24),i%2?MT.gold:MT.iron,0,i*.05,0,g);mesh(cyl(.12,.16,.3,12),MT.red,0,.32,0,g);
+  const fc=['#f4f0e6','#3a6ad8','#e0b04a','#3f8a3a','#b8322a'];for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(.22,.8,0,1.5);sh.quadraticCurveTo(-.22,.8,0,0);
+    const m=mesh(new THREE.ShapeGeometry(sh,8),std({color:col(fc[i]),roughness:.6,side:THREE.DoubleSide}),Math.cos(a)*.08,.4,Math.sin(a)*.08,g);m.rotation.set(0,-a+Math.PI/2,0);m.rotateX(-.25);}};
+M_.lanternR=g=>{const geo=new THREE.SphereGeometry(1,32,20),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),f=1+.04*Math.cos(a*12);p.setX(i,x*f);p.setZ(i,z*f);p.setY(i,p.getY(i)*.82);}geo.computeVertexNormals();
+  mesh(geo,std({color:col('#c8281c'),roughness:.55,emissive:col('#5a0a04'),emissiveIntensity:.6}),0,0,0,g);[.78,-.78].forEach(y=>mesh(cyl(.45,.45,.14,24),MT.gold,0,y,0,g));mesh(cyl(.02,.02,.6,6),MT.iron,0,1.15,0,g);
+  for(let i=0;i<14;i++)mesh(cyl(.012,.012,.7,4),std({color:col('#d8402a')}),Math.cos(i)*.06,-1.2,Math.sin(i)*.06,g);mesh(new THREE.SphereGeometry(.08,10,8),MT.gold,0,-.88,0,g);};
+M_.bead=(g,c)=>{lathe([[0,-.3],[.3,-.12],[.5,0],[.3,.12],[0,.3]],std({map:tex(woodC(c||'#7a3a1a','rgb(30,10,4)')),roughness:.35}),0,0,0,g,32);};
+M_.tealeaf=(g,bad)=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.45,.3,.4,1.1,0,1.6);sh.bezierCurveTo(-.4,1.1,-.45,.3,0,0);if(bad===2){const h=new THREE.Path();h.absarc(.12,.9,.14,0,Math.PI*2);sh.holes.push(h);}
+  const c=C(128,256),x=c.getContext('2d');x.fillStyle=bad===1?'#8a6a2a':'#3f8a32';x.fillRect(0,0,128,256);x.strokeStyle=bad===1?'#5a4018':'#6ab048';x.lineWidth=3;x.beginPath();x.moveTo(64,256);x.lineTo(64,0);x.stroke();for(let i=0;i<7;i++){x.beginPath();x.moveTo(64,220-i*30);x.lineTo(20,190-i*30);x.moveTo(64,220-i*30);x.lineTo(108,190-i*30);x.stroke();}
+  if(bad===1){for(let i=0;i<10;i++){x.fillStyle='rgba(60,30,10,.6)';x.beginPath();x.arc(R()*128,R()*256,4+R()*8,0,7);x.fill();}}
+  const geo=new THREE.ShapeGeometry(sh,10),uv=geo.attributes.uv,pp=geo.attributes.position;for(let i=0;i<pp.count;i++){uv.setXY(i,(pp.getX(i)+.5),pp.getY(i)/1.6);pp.setZ(i,-Math.abs(pp.getX(i))*.25);}geo.computeVertexNormals();mesh(geo,std({map:tex(c),roughness:.45,side:THREE.DoubleSide}),0,0,0,g);
+  if(bad===3){tube([[0,0,0],[.05,.8,0],[-.04,1.6,0]],.05,MT.woodDk,g);}};
+M_.cricket=g=>{const b=std({color:col('#4a3418'),roughness:.4});sph(b,0,.2,0,.22,.18,.5,g);sph(b,0,.24,.5,.17,.16,.18,g);sph(std({color:col('#2a1e10'),roughness:.4}),0,.28,-.1,.2,.14,.5,g);
+  [-1,1].forEach(s=>{tube([[s*.15,.2,-.1],[s*.45,.55,-.3],[s*.55,0,-.7]],.04,b,g);tube([[s*.12,.15,.2],[s*.4,.2,.25],[s*.5,0,.4]],.025,b,g);tube([[s*.06,.32,.62],[s*.3,.6,1.1],[s*.5,.5,1.6]],.01,b,g);});};
+M_.acorn=g=>{sph(std({color:col('#a8723a'),roughness:.4}),0,0,0,.4,.5,.4,g);const cap=mesh(new THREE.SphereGeometry(.44,20,12,0,Math.PI*2,0,Math.PI/2),std({map:tex(noiseC(128,'#6a4a2a',['rgb(90,60,30)','rgb(50,30,14)'],200,.6,.04)),roughness:.9}),0,.18,0,g);mesh(cyl(.04,.05,.18,8),MT.woodDk,0,.66,0,g);sph(std({color:col('#6a4020')}),0,-.48,0,.06,.06,.06,g);};
+M_.spool=(g,c)=>{[-.6,.6].forEach(y=>mesh(cyl(.5,.5,.12,24),MT.woodLt,0,y,0,g));mesh(cyl(.42,.42,1.1,24),std({map:(()=>{const cv=C(64,256),x=cv.getContext('2d');x.fillStyle=c;x.fillRect(0,0,64,256);x.strokeStyle='rgba(255,255,255,.25)';for(let i=0;i<256;i+=4){x.beginPath();x.moveTo(0,i);x.lineTo(64,i+2);x.stroke();}return tex(cv);})(),roughness:.35,metalness:.1}),0,0,0,g);};
+M_.vat=(g,c)=>{const geo=new THREE.CylinderGeometry(1,.9,1,32,4,true);mesh(geo,std({map:MT.wood.map,roughness:.7,side:THREE.DoubleSide}),0,.5,0,g);[.15,.85].forEach(y=>mesh(new THREE.TorusGeometry(.97-y*.08+.04,.03,6,40),MT.iron,0,y,0,g).rotation.x=Math.PI/2);
+  mesh(cyl(.96,.96,.02,32),PH({color:col(c),roughness:.08,clearcoat:1}),0,.88,0,g);mesh(cyl(.9,.9,.02,32),MT.woodDk,0,.01,0,g);};
+M_.guzheng=g=>{const geo=new THREE.BoxGeometry(1.2,.25,7,4,1,20),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);if(p.getY(i)>0)p.setY(i,p.getY(i)+(1-Math.pow(x/.6,2))*.12);}geo.computeVertexNormals();mesh(geo,std({map:tex(woodC('#6a3a1e','rgb(30,12,4)'),1,4),roughness:.35}),0,0,0,g);
+  for(let i=0;i<8;i++){mesh(cyl(.006,.006,6.6,4),std({color:col('#f4ead8'),metalness:.5,roughness:.3}),-.45+i*.13,.32,0,g).rotation.x=Math.PI/2;const b=mesh(new THREE.ConeGeometry(.04,.12,4),std({color:col('#f4ead8')}),-.45+i*.13,.3,-1.2+Math.sin(i*1.3)*1.4,g);}
+  mesh(box(1.2,.08,.3),MT.woodLt,0,.3,3.1,g);mesh(box(1.2,.08,.3),MT.woodLt,0,.3,-3.1,g);};
+
 // ---------- backdrops (rendered to the exact game canvas size) ----------
 function water(sc,w,d,y,c){const m=std({color:col(c||'#2e5a5a'),roughness:.16,metalness:0,envMapIntensity:.45,normalMap:tex(waterN,6,6,false),normalScale:new THREE.Vector2(.35,.35)});const p=mesh(new THREE.PlaneGeometry(w,d),m,0,y||0,0,sc);p.rotation.x=-Math.PI/2;return p;}
 function willow(sc,x,z,s){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s||1);sc.add(g);tube([[0,0,0],[.3,1.4,.1],[-.1,2.8,.2],[.2,3.6,0]],.24,std({color:col('#4a3a2a'),roughness:1}),g);
@@ -3957,7 +4008,7 @@ function arcade(el,api,o){
   st.add=(n,m)=>{st.score+=n;if(m)st.say(m,.8);};
   st.finish=m=>{if(st.over)return;st.over=true;draw();tm=setTimeout(()=>api.end(st.score,m||(o.endMsg?o.endMsg(st):'')),950);};
   st.hurt=m=>{if(st.over)return;st.lives--;hearts();sfx('bad');st.say(m||'Ouch!',1.2);if(st.lives<=0)st.finish(o.endMsg?o.endMsg(st):'');};
-  o.init&&o.init(st);
+  o.init&&o.init(st);o.ref&&o.ref(st);
   function draw(){const W=C_.W,H=C_.H;st.W=W;st.H=H;x.setTransform(C_.dp,0,0,C_.dp,0,0);o.draw(st,x,W,H);if(st.msgT>0)banner(x,W,st.msg);}
   function step(now){const dt=(last?Math.min(.05,(now-last)/1000):0)*GSPD;last=now;st.W=C_.W;st.H=C_.H;
     if(st.started&&!st.over){st.T+=dt;st.msgT-=dt;o.step&&o.step(st,dt);if(o.dur&&st.T>=o.dur)st.finish(o.endMsg?o.endMsg(st):'');}else if(!st.started)o.idle&&o.idle(st,dt);
@@ -4204,15 +4255,208 @@ GAMES.bridge=(el,api)=>{let pil=[],cur=0,plank=0,state='idle',ang=0,walkX=0,camX
     up(s){if(state==='grow'){state='fall';ang=0;}},
     endMsg:s=>`Your bridge has ${pl(crossed,'span')}${perfect?`, ${perfect} laid right on the mark`:''}.`});};
 
-// ---------- summer variants: faster, themed, half again the karma ----------
-const VAR_THEME={dusk:'Golden dusk',night:'Night',rain:'Summer rain'};
-const VAR=(base,theme)=>(el,api)=>{el.classList.add('var-'+theme);GSPD=1.25;const label=VAR_THEME[theme];
-  const off=()=>{GSPD=1;el.classList.remove('var-'+theme);};
-  const api2={...api,end:(s,m)=>{off();api.end(s>0?Math.round(s*1.5):s,`${m} ${label} bonus: ×1.5 karma.`);}};
-  const g=GAMES[base](el,api2);const lead=el.querySelector('.lead');if(lead)lead.insertAdjacentHTML('afterbegin',`<b>${label} edition.</b> Everything moves faster, and you earn half again as much karma. `);
-  return{stop(){off();g?.stop?.();}};};
-Object.assign(GAMES,{koi_s:VAR('koi','dusk'),lantern_s:VAR('lantern','night'),skip_s:VAR('skip','dusk'),kite_s:VAR('kite','rain'),archery_s:VAR('archery','dusk'),bell_s:VAR('bell','night'),
-  harvest_s:VAR('harvest','rain'),monkey_s:VAR('monkey','dusk'),meditate_s:VAR('meditate','night'),labyrinth_s:VAR('labyrinth','night'),cairn_s:VAR('cairn','rain'),mosaic_s:VAR('mosaic','dusk')});
+
+// ===================== Region 2: twelve more games, each with its own mechanic =====================
+Object.assign(SP_,{jianzi:()=>SPR('jianzi',g=>SART().M.jianzi(g),'q',160),lanternR:()=>SPR('lanternR',g=>SART().M.lanternR(g),'front',240),bead:()=>SPR('bead',g=>SART().M.bead(g),'side',120),
+  leaf:b=>SPR('tleaf'+b,g=>SART().M.tealeaf(g,b),'front',200),cricket:()=>SPR('cricket',g=>SART().M.cricket(g),'q',120),acorn:()=>SPR('acorn',g=>SART().M.acorn(g),'q',96),
+  spool:c=>SPR('spool'+c,g=>SART().M.spool(g,c),'q',120),vat:c=>SPR('vat'+c,g=>SART().M.vat(g,c),'q',200),guzheng:()=>SPR('guzheng',g=>SART().M.guzheng(g),'top',600)});
+const inR=(px,py,r)=>px>r[0]&&px<r[0]+r[2]&&py>r[1]&&py<r[1]+r[3];
+const btnDraw=(x,r,t,on,dis)=>{x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=8;x.fillStyle=dis?'#a89a88':on?'#b8322a':'#8a5a32';x.beginPath();x.roundRect?x.roundRect(r[0],r[1],r[2],r[3],12):x.rect(...r);x.fill();x.restore();label(x,t,r[0]+r[2]/2,r[1]+r[3]/2+5,15,'#fff');};
+
+// 1. Pond Memory: concentration with pond treasures
+GAMES.pondcards=(el,api)=>{const FACES=[()=>SP_.lotus(4),()=>SP_.pad(),()=>SP_.podpad(),()=>SP_.frog(''),()=>SP_.fruit('peach'),()=>SP_.fruit('lychee'),()=>SP_.zongzi(),()=>SP_.ing('chrys')];
+  let cards=[],open=[],lock=0,pairs=0,tries=0;
+  const rect=(s,i)=>{const c=i%4,r=i/4|0,pw=s.W/4,ph=(s.H-10)/4;return[c*pw+5,r*ph+5,pw-10,ph-10];};
+  return arcade(el,api,{lead:'Treasures from the lotus pond lie face down on the stones. Turn two at a time to find the pairs. Every pair is worth karma, and finishing quickly earns a bonus. 70 seconds.',dur:70,start:'Tap a card',hud:s=>`${pairs} of 8 pairs`,
+    init(){const d=[...Array(16)].map((_,i)=>i>>1).sort(()=>Math.random()-.5);cards=d.map(f=>({f,up:false,done:false,flip:0}));},
+    step(s,dt){cards.forEach(c=>{const t=c.up||c.done?1:0;c.flip+=(t-c.flip)*Math.min(1,dt*10);});if(lock>0){lock-=dt;if(lock<=0){open.forEach(c=>c.up=false);open=[];}}},
+    draw(s,x,W,H){if(!s.bg)s.bg=bgOf('bloom',s);x.drawImage(s.bg,0,0,W,H);x.fillStyle='rgba(20,30,30,.25)';x.fillRect(0,0,W,H);
+      cards.forEach((c,i)=>{const [bx,by,bw,bh]=rect(s,i),f=c.flip,sx=Math.abs(Math.cos(f*Math.PI));x.save();x.translate(bx+bw/2,by+bh/2);x.scale(Math.max(.04,sx),1);
+        x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=8;x.shadowOffsetY=3;if(f<.5){const g=x.createLinearGradient(-bw/2,-bh/2,bw/2,bh/2);g.addColorStop(0,'#8a2a1c');g.addColorStop(1,'#5a160e');x.fillStyle=g;x.beginPath();x.roundRect?x.roundRect(-bw/2,-bh/2,bw,bh,10):x.rect(-bw/2,-bh/2,bw,bh);x.fill();x.shadowColor='transparent';
+          x.strokeStyle='#d7a842';x.lineWidth=2;x.strokeRect(-bw/2+6,-bh/2+6,bw-12,bh-12);x.fillStyle='rgba(215,168,66,.85)';x.beginPath();for(let k=0;k<8;k++){const a=k/8*Math.PI*2;x.ellipse(Math.cos(a)*8,Math.sin(a)*8,9,4,a,0,7);}x.fill();}
+        else{x.fillStyle=c.done?'#fff6e0':'#f8f1e0';x.beginPath();x.roundRect?x.roundRect(-bw/2,-bh/2,bw,bh,10):x.rect(-bw/2,-bh/2,bw,bh);x.fill();x.shadowColor='transparent';drawS(x,FACES[c.f](),0,0,Math.min(bw,bh)*.78);if(c.done){x.strokeStyle='#e0b04a';x.lineWidth=3;x.strokeRect(-bw/2+3,-bh/2+3,bw-6,bh-6);}}x.restore();});},
+    down(s,px,py){if(lock>0)return;cards.forEach((c,i)=>{if(c.up||c.done||!inR(px,py,rect(s,i)))return;c.up=true;open.push(c);sfx('pluck',500);
+      if(open.length===2){tries++;if(open[0].f===open[1].f){open.forEach(q=>q.done=true);open=[];pairs++;s.add(3,'A pair! +3');sfx('chime');if(pairs===8){const bonus=Math.ceil((70-s.T)/6);s.add(bonus);s.finish(`All eight pairs in ${pl(tries,'try')}, with a speed bonus of ${bonus}.`);}}else lock=.75;}});},
+    endMsg:s=>`You matched ${pairs} of 8 pairs in ${pl(tries,'try')}.`});};
+
+// 2. Lotus Sliding Puzzle: restore the painting
+GAMES.tilepuzzle=(el,api)=>{const N=3;let tiles=[],moves=0,img=null,anim={};
+  const solved=()=>tiles.every((t,i)=>t===i);
+  return arcade(el,api,{lead:'A painting of the lotus pond has been cut into tiles. Tap a tile next to the gap to slide it. Put the picture back together in as few moves as you can.',start:'Tap a tile',hud:s=>`${moves} moves`,
+    init(s){tiles=[...Array(N*N)].map((_,i)=>i);let e=N*N-1;for(let k=0;k<80;k++){const ex=e%N,ey=e/N|0,opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>ex+dx>=0&&ex+dx<N&&ey+dy>=0&&ey+dy<N);const [dx,dy]=opts[Math.random()*opts.length|0],n=e+dx+dy*N;[tiles[e],tiles[n]]=[tiles[n],tiles[e]];e=n;}if(solved())[tiles[0],tiles[1]]=[tiles[1],tiles[0]];},
+    draw(s,x,W,H){if(!img){const sz=Math.round(Math.min(W,H)*Math.min(2,s.C.dp||1));img=SART().backdrop('bloom',sz,sz);}x.fillStyle='#3a2a1e';x.fillRect(0,0,W,H);const S=Math.min(W,H)-16,ox=(W-S)/2,oy=(H-S)/2,ts=S/N;
+      x.fillStyle='#1e1410';x.fillRect(ox-4,oy-4,S+8,S+8);tiles.forEach((t,i)=>{if(t===N*N-1&&!s.over)return;const gx=i%N,gy=i/N|0,tx=t%N,ty=t/N|0,iw=img.width/N;x.drawImage(img,tx*iw,ty*iw,iw,iw,ox+gx*ts+1.5,oy+gy*ts+1.5,ts-3,ts-3);
+        x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=1;x.strokeRect(ox+gx*ts+1.5,oy+gy*ts+1.5,ts-3,ts-3);});
+      x.globalAlpha=.25;x.drawImage(img,0,0,img.width,img.height,W-70,8,62,62);x.globalAlpha=1;x.strokeStyle='#fff';x.strokeRect(W-70,8,62,62);},
+    down(s,px,py){const S=Math.min(s.W,s.H)-16,ox=(s.W-S)/2,oy=(s.H-S)/2,ts=S/N,gx=Math.floor((px-ox)/ts),gy=Math.floor((py-oy)/ts);if(gx<0||gy<0||gx>=N||gy>=N)return;
+      const i=gx+gy*N,e=tiles.indexOf(N*N-1),ex=e%N,ey=e/N|0;if(Math.abs(ex-gx)+Math.abs(ey-gy)!==1)return;[tiles[i],tiles[e]]=[tiles[e],tiles[i]];moves++;sfx('clack');
+      if(solved()){const pts=Math.max(6,30-Math.floor(moves/4));s.add(pts,'The painting is whole again!');sfx('chime');s.finish(`You restored the painting in ${pl(moves,'move')}.`);}},
+    endMsg:s=>`The painting is still in pieces after ${pl(moves,'move')}.`});};
+
+// 3. Jianzi: keep the feathered shuttlecock in the air
+GAMES.jianzi=(el,api)=>{let bx=.5,by=.3,vx=0,vy=0,kicks=0,best=0,streak=0,rings=[];
+  return arcade(el,api,{lead:'Kick the feathered jianzi to keep it in the air, like the children by the willow bank. Tap just below it to kick it up. Tap to the left or right of it to nudge it sideways. Three drops and the game is over.',lives:3,start:'Tap to toss it up',hud:s=>`${kicks} kicks`,
+    init(){by=.55;},
+    step(s,dt){vy+=1.05*dt;bx+=vx*dt;by+=vy*dt;vx*=.995;if(bx<.06){bx=.06;vx=Math.abs(vx);}if(bx>.94){bx=.94;vx=-Math.abs(vx);}rings.forEach(r=>r.t+=dt);rings=rings.filter(r=>r.t<.5);
+      if(by>.92){s.hurt(streak>=10?`Dropped after ${streak} in a row`:'It hit the ground');streak=0;bx=.5;by=.3;vx=0;vy=-.2;}},
+    draw(s,x,W,H){if(!s.bg)s.bg=bgOf('lilyhop',s);x.drawImage(s.bg,0,0,W*2,H);x.fillStyle='rgba(120,150,80,.5)';x.fillRect(0,H*.93,W,H);shad(x,bx*W,H*.94,18*(1-by*.4)+6,5,.35*by);
+      rings.forEach(r=>{x.strokeStyle=`rgba(255,255,255,${1-r.t*2})`;x.lineWidth=3;x.beginPath();x.arc(r.x,r.y,10+r.t*50,0,7);x.stroke();});
+      drawS(x,SP_.jianzi(),bx*W,by*H,46,Math.atan2(vx,-vy)*.5);if(streak>=3){x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=4;label(x,`${streak} in a row`,W/2,30,16,'#fff');x.restore();}},
+    down(s,px,py){const X=bx*s.W,Y=by*s.H,dx=px-X,dy=py-Y;if(Math.abs(dx)<60&&dy>-20&&dy<90){vy=-(.95+Math.random()*.15);vx=clamp(-dx/60*.35,-.4,.4)+(Math.random()-.5)*.08;kicks++;streak++;best=Math.max(best,streak);s.add(streak%10===0?3:1);sfx('clack');rings.push({x:X,y:Y+20,t:0});}else{sfx('whoosh');}},
+    endMsg:s=>`${pl(kicks,'kick')} in all, ${best} in a row at best.`});};
+
+// 4. Willow Run: a little monk runs the riverbank, tap to jump
+GAMES.runner=(el,api)=>{let y=0,vy=0,jumps=0,obs=[],peaches=[],dist=0,next=1,gotP=0;
+  return arcade(el,api,{lead:'A little monk races along the willow bank to the festival. Tap to jump over roots and rocks, and tap again in the air for a second jump. Grab the peaches on the way. 45 seconds, three trips and you are late.',dur:45,lives:3,
+    step(s,dt){const sp=.42+s.T*.006;dist+=sp*dt;vy-=3.2*dt;y+=vy*dt;if(y<=0){y=0;vy=0;jumps=0;}next-=dt;if(next<=0){next=Math.max(.7,1.4-s.T*.012)+Math.random()*.4;const k=Math.random();obs.push({x:1.15,k:k<.5?'rock':'log',hit:false});if(Math.random()<.6)peaches.push({x:1.15+.25,y:.12+Math.random()*.22,got:false});}
+      obs.forEach(o=>{o.x-=sp*dt;const w=o.k==='log'?.09:.06;if(!o.hit&&Math.abs(o.x-.22)<w&&y<(o.k==='log'?.07:.09)){o.hit=true;s.hurt('Tripped!');}});peaches.forEach(p=>{p.x-=sp*dt;if(!p.got&&Math.abs(p.x-.22)<.05&&Math.abs(p.y-(y+.06))<.07){p.got=true;gotP++;s.add(2,'+2');sfx('chime');}});
+      obs=obs.filter(o=>o.x>-.2);peaches=peaches.filter(p=>p.x>-.2&&!p.got);if(Math.floor(dist*4)!==Math.floor((dist-sp*dt)*4))s.add(1);},
+    draw(s,x,W,H){if(!s.bg)s.bg=bgOf('lilyhop',s);const BW=W*2,ox=-((dist*W*.6)%BW+BW)%BW;x.drawImage(s.bg,ox,0,BW,H);x.drawImage(s.bg,ox+BW,0,BW,H);const gy=H*.86;
+      const gr=x.createLinearGradient(0,gy-6,0,H);gr.addColorStop(0,'#8a7a50');gr.addColorStop(1,'#5a4a30');x.fillStyle=gr;x.fillRect(0,gy-4,W,H);x.fillStyle='rgba(90,130,50,.9)';for(let i=0;i<40;i++){const xx=((i*37-dist*W)%W+W)%W;x.fillRect(xx,gy-8,2,8);}
+      obs.forEach(o=>{const X=o.x*W;shad(x,X,gy,30,5,.4);if(o.k==='rock')drawSB(x,SP_.rockQ(),X,gy+4,54);else drawS(x,SP_.log(),X,gy-10,80);});
+      peaches.forEach(p=>drawS(x,SP_.fruit('peach'),p.x*W,gy-p.y*H*1.6,26));
+      const X=.22*W,Y=gy-y*H*1.6;shad(x,X,gy,16,4,.4*(1-Math.min(1,y*4)));x.save();x.translate(X,Y);x.rotate(y>0?-.1:Math.sin(s.T*18)*.06);drawSB(x,SP_.monk(),0,0,34);x.restore();},
+    down(s){if(jumps<2){vy=jumps?1.05:1.25;jumps++;sfx('whoosh');}},
+    endMsg:s=>`You ran ${Math.round(dist*40)} metres and picked up ${pl(gotP,'peach')}.`});};
+
+// 5. Festival Guzheng: notes fall down four strings, pluck them on the line
+GAMES.guzheng=(el,api)=>{const FR=[262,294,330,392,440,523,587,659];let notes=[],next=.6,combo=0,best=0,hits=0,flash=[0,0,0,0];
+  return arcade(el,api,{lead:'Play the guzheng for the festival crowd. Blossoms drift down four strings. Pluck each string just as its blossom reaches the golden line. Keep your rhythm going for a combo. 40 seconds.',dur:40,
+    step(s,dt){const sp=.42+s.T*.008;next-=dt;if(next<=0){next=Math.max(.28,.62-s.T*.007)*(Math.random()<.25?.5:1);notes.push({l:Math.random()*4|0,y:-.05,f:FR[Math.random()*8|0],hit:false});}
+      notes.forEach(n=>{n.y+=sp*dt;if(!n.hit&&n.y>.9){n.hit=true;n.miss=true;combo=0;}});notes=notes.filter(n=>n.y<1.05&&!(n.hit&&!n.miss));flash=flash.map(f=>Math.max(0,f-dt*4));},
+    draw(s,x,W,H){if(!s.bg)s.bg=bgOf('dragonboat',s);x.drawImage(s.bg,0,0,W*2,H);x.fillStyle='rgba(20,14,10,.45)';x.fillRect(0,0,W,H);
+      const gz=SP_.guzheng(),gw=W*.86;x.save();x.translate(W/2,H/2);x.rotate(0);x.drawImage(gz.c,-gw/2,-H*.5,gw,H);x.restore();
+      const lx=l=>W*(.2+l*.2),hy=H*.8;for(let l=0;l<4;l++){x.strokeStyle=`rgba(255,240,210,${.5+flash[l]})`;x.lineWidth=2+flash[l]*3;x.beginPath();x.moveTo(lx(l),0);x.lineTo(lx(l),H);x.stroke();}
+      x.fillStyle='rgba(224,176,74,.85)';x.fillRect(W*.08,hy-3,W*.84,6);
+      notes.forEach(n=>{const X=lx(n.l),Y=n.y*H;const g=x.createRadialGradient(X,Y,0,X,Y,26);g.addColorStop(0,'rgba(255,240,240,.95)');g.addColorStop(.4,'rgba(240,150,180,.8)');g.addColorStop(1,'rgba(240,150,180,0)');x.fillStyle=g;x.beginPath();x.arc(X,Y,26,0,7);x.fill();
+        x.fillStyle=n.miss?'#887':'#f8c8d8';for(let k=0;k<5;k++){const a=k/5*Math.PI*2;x.beginPath();x.ellipse(X+Math.cos(a)*7,Y+Math.sin(a)*7,6,4,a,0,7);x.fill();}x.fillStyle='#f2c84a';x.beginPath();x.arc(X,Y,3,0,7);x.fill();});
+      if(combo>2){x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=4;label(x,`${combo} combo`,W/2,34,18,'#ffe08a');x.restore();}},
+    down(s,px,py){const l=clamp(Math.floor((px/s.W-.1)/.2),0,3);flash[l]=1;let best_=null,bd=1;notes.forEach(n=>{if(n.l!==l||n.hit)return;const d=Math.abs(n.y-.8);if(d<bd){bd=d;best_=n;}});
+      if(best_&&bd<.08){best_.hit=true;hits++;combo++;best=Math.max(best,combo);sfx('pluck',best_.f);s.add(bd<.03?2:1,bd<.03?'Perfect':null);if(combo%10===0)s.add(3,`${combo} combo! +3`);}else{combo=0;sfx('pluck',140);}},
+    endMsg:s=>`You plucked ${pl(hits,'note')}, with a best combo of ${best}.`});};
+
+// 6. Lantern Riddles: answer the riddles hung on the festival lanterns
+GAMES.riddles=(el,api)=>{const POOL=[['Born in the mud, I rise clean and bloom above the water.','A lotus','A willow','A reed'],['Strike me and I sing. When I sing, the monks wake.','The temple bell','A drum','A rooster'],
+  ['Green outside, red inside, with black seeds like ants.','A watermelon','A lychee','A peach'],['Wrapped in leaves and tied with string, I am eaten when the dragon boats race.','Zongzi','Mooncake','Dumpling'],
+  ['I light the summer night, a lantern that can fly.','A firefly','A kite','A moth'],['I have many teeth but I never bite.','A comb','A saw','A fish'],['The more of me there is, the less you can see.','Darkness','Fog','Snow'],
+  ['A thousand hands, an eye in every palm, she hears every cry.','Guanyin','Mi Le Fo','Cai Shen'],['I fly without wings and weep without eyes.','A cloud','A bird','A kite'],['Hand me out in red at the New Year.','Lucky money','Oranges','Firecrackers'],
+  ['I go round and round the temple, yet never move from my place.','The wall','The path','The gate'],['I am taken from a mine and shut in a wooden case, and almost everyone uses me.','A pencil lead','Gold','Coal'],
+  ['What has a neck but no head, and wears a cap?','A bottle','A goose','A bell'],['The more you take from me, the bigger I grow.','A hole','A debt','A shadow']];
+  let S_=null,qs=POOL.slice().sort(()=>Math.random()-.5).slice(0,6),qi=0,tl=15,pick=-1,res=0,right=0,opts=[];
+  const setQ=()=>{const q=qs[qi];opts=[q[1],q[2],q[3]].sort(()=>Math.random()-.5);tl=15;pick=-1;};
+  const ob=(s,i)=>[s.W*.08,s.H*.6+i*s.H*.125,s.W*.84,s.H*.105];
+  const wrap=(x,t,cx,y,maxW,lh)=>{const w=t.split(' ');let line='',yy=y;w.forEach(word=>{const tt=line?line+' '+word:word;if(x.measureText(tt).width>maxW){x.fillText(line,cx,yy);line=word;yy+=lh;}else line=tt;});x.fillText(line,cx,yy);};
+  return arcade(el,api,{lead:'Festival lanterns carry riddles on paper slips. Read each riddle and tap the answer before the incense stick burns down. Six riddles.',start:'Tap to read the first riddle',hud:s=>`Riddle ${Math.min(6,qi+1)} of 6`,
+    init(){setQ();},
+    step(s,dt){if(pick<0){tl-=dt;if(tl<=0){pick=9;s.say(`Time! It was: ${qs[qi][1]}`,1.2);sfx('bad');setTimeout(nextQ,1300);}}},
+    draw(s,x,W,H){if(!s.bg)s.bg=bgOf('fireflies',s);x.drawImage(s.bg,0,0,W,H);const sw=Math.sin(s.T*1.6)*.06;
+      [[W*.18,.7],[W*.82,.7],[W*.5,1]].forEach(([lx,sc],i)=>{x.save();x.translate(lx,0);x.rotate(sw*(i%2?-1:1));const g=x.createRadialGradient(0,H*.17,0,0,H*.17,90*sc);g.addColorStop(0,'rgba(255,140,60,.35)');g.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=g;x.fillRect(-100,0,200,H*.4);drawS(x,SP_.lanternR(),0,H*.17,80*sc);x.restore();});
+      const q=qs[qi];card(x,W*.06,H*.31,W*.88,H*.25);x.font='600 15px system-ui';x.fillStyle='#3a2414';x.textAlign='center';wrap(x,q[0],W/2,H*.31+30,W*.78,20);
+      x.fillStyle='#8a5a32';x.fillRect(W*.06,H*.31+H*.25-8,W*.88*Math.max(0,tl/15),4);
+      opts.forEach((o,i)=>{const r=ob(s,i),ok=o===q[1];let c='rgba(250,244,230,.92)';if(pick>=0){if(ok)c='#cfe8c0';else if(pick===i)c='#f0c0b0';}x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=6;x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(...r,12):x.rect(...r);x.fill();x.restore();label(x,o,r[0]+r[2]/2,r[1]+r[3]/2+5,15);});},
+    down(s,px,py){if(pick>=0)return;opts.forEach((o,i)=>{if(!inR(px,py,ob(s,i)))return;pick=i;if(o===qs[qi][1]){right++;const pts=2+Math.ceil(tl/5);s.add(pts,`Correct! +${pts}`);sfx('chime');}else{s.say(`It was: ${qs[qi][1]}`,1.4);sfx('bad');}setTimeout(nextQ,1300);});},
+    ref(st){S_=st;},endMsg:s=>`You solved ${right} of 6 lantern riddles.`});
+  function nextQ(){qi++;if(qi>=6){S_&&S_.finish();return;}setQ();}
+};
+
+// 7. Market Abacus: total each shopper's basket on the abacus
+GAMES.abacus=(el,api)=>{const GOODS=[['peach',3],['lychee',2],['melon',9],['ing:goji',4],['ing:chrys',5],['zongzi',6]];let q=null,rods=[[0,0],[0,0]],right=0;
+  const newQ=()=>{const n=2+(Math.random()<.5?1:0),items=[];let sum=0;for(let i=0;i<n;i++){const g=GOODS[Math.random()*GOODS.length|0],c=1+(Math.random()*3|0);items.push([g,c]);sum+=g[1]*c;}if(sum>99)return newQ();q={items,sum};rods=[[0,0],[0,0]];};
+  const val=()=>rods.reduce((a,[h,e],i)=>a+(h*5+e)*(i?1:10),0);
+  const rodX=(s,i)=>s.W*(.36+i*.28),geo=s=>({top:s.H*.36,bar:s.H*.5,bot:s.H*.86});
+  const chk=s=>[s.W*.2,s.H*.9,s.W*.6,s.H*.08];
+  const spr=k=>k.startsWith('ing:')?SP_.ing(k.slice(4)):k==='zongzi'?SP_.zongzi():SP_.fruit(k);
+  return arcade(el,api,{lead:'Help at the market counter. Each shopper\'s basket shows the goods and their prices. Add them up on the abacus: a top bead is worth 5, each bottom bead 1, on the tens and ones rods. Then tap Check. 60 seconds.',dur:60,
+    init(){newQ();},
+    draw(s,x,W,H){if(!s.bg)s.bg=bgOf('teastall',s);x.drawImage(s.bg,0,0,W,H);card(x,W*.04,H*.02,W*.92,H*.28);
+      q.items.forEach(([g,c],i)=>{const cx=W*.04+W*.92*(i+.5)/q.items.length;drawS(x,spr(g[0]),cx,H*.11,Math.min(56,W*.14));label(x,`${c} × ${g[1]} coins`,cx,H*.24,13);});
+      const G=geo(s),fl=W*.18,fr=W*.82;const wg=x.createLinearGradient(0,G.top,0,G.bot);wg.addColorStop(0,'#5a3418');wg.addColorStop(1,'#3a2010');x.fillStyle=wg;x.fillRect(fl-14,G.top-14,fr-fl+28,G.bot-G.top+28);x.fillStyle='#e8d8b8';x.fillRect(fl,G.top,fr-fl,G.bot-G.top);
+      x.fillStyle='#5a3418';x.fillRect(fl,G.bar-5,fr-fl,10);rods.forEach(([h,e],i)=>{const X=rodX(s,i);x.fillStyle='#8a6a40';x.fillRect(X-2,G.top,4,G.bot-G.top);
+        const bs=SP_.bead(),bw=Math.min(70,W*.17);drawS(x,bs,X,h?G.bar-20:G.top+18,bw);for(let k=0;k<4;k++){const up=k<e,Y=up?G.bar+20+k*26:G.bot-18-(3-k)*26;drawS(x,bs,X,Y,bw);}label(x,i?'ones':'tens',X,G.bot+12,11,'#fff');});
+      btnDraw(x,chk(s),`Check  (${val()})`,true);},
+    down(s,px,py){if(inR(px,py,chk(s))){if(val()===q.sum){right++;s.add(4,`Correct! ${q.sum} coins. +4`);sfx('chime');newQ();}else{s.score=Math.max(0,s.score-1);s.say(`Not quite. Count again. −1`,1);sfx('bad');}return;}
+      const G=geo(s);rods.forEach((r,i)=>{const X=rodX(s,i);if(Math.abs(px-X)>45)return;if(py<G.bar){r[0]=r[0]?0:1;}else{const k=Math.floor((py-G.bar)/((G.bot-G.bar)/4));r[1]=r[1]===k+1?k:k+1;r[1]=clamp(r[1],0,4);}sfx('clack');});},
+    endMsg:s=>`You totalled ${pl(right,'basket')} correctly.`});};
+
+// 8. Tea Leaf Sorting: swipe good leaves left, spoiled leaves right
+GAMES.sorter=(el,api)=>{let leaf=null,fly=[],good=0,badN=0,wrong=0,sx0=null;const newLeaf=()=>{const r=Math.random();leaf={b:r<.5?0:r<.7?1:r<.85?2:3,t:0,y:-.2};};
+  const sort=(s,dir)=>{if(!leaf||leaf.y<.3)return;const isGood=leaf.b===0,ok=(dir<0)===isGood;fly.push({...leaf,dir,t:0});if(ok){isGood?good++:badN++;s.add(1);sfx('pluck',isGood?600:400);}else{wrong++;s.score=Math.max(0,s.score-2);s.say(isGood?'That was a good leaf! −2':'A spoiled leaf in the good basket! −2',1);sfx('bad');}leaf=null;setTimeout(newLeaf,120);};
+  return arcade(el,api,{lead:'Sort the freshly picked tea. Swipe good green leaves into the left basket. Swipe brown, spotted, bitten leaves and twigs into the right basket. You can also tap the left or right side. 40 seconds.',dur:40,start:'Tap to start sorting',
+    init(){newLeaf();},
+    step(s,dt){if(leaf){leaf.y=Math.min(.45,leaf.y+dt*(1.6+s.T*.02));leaf.t+=dt;if(leaf.t>Math.max(1.1,2.6-s.T*.04)){wrong++;s.say('Too slow!',.7);sfx('bad');leaf=null;setTimeout(newLeaf,150);}}fly.forEach(f=>f.t+=dt);fly=fly.filter(f=>f.t<.5);},
+    draw(s,x,W,H){if(!s.bg)s.bg=bgOf('zongzi',s);x.drawImage(s.bg,0,0,W,H);[[W*.18,'Good'],[W*.82,'Spoiled']].forEach(([X,t],i)=>{shad(x,X,H*.9,W*.17,14,.4);const bk=x.createLinearGradient(X-W*.16,0,X+W*.16,0);bk.addColorStop(0,'#a8803a');bk.addColorStop(.5,'#d8b464');bk.addColorStop(1,'#a8803a');x.fillStyle=bk;x.beginPath();x.ellipse(X,H*.78,W*.16,H*.05,0,0,7);x.fill();x.fillRect(X-W*.16,H*.78,W*.32,H*.1);
+        x.strokeStyle='rgba(90,60,20,.5)';for(let k=0;k<6;k++){x.beginPath();x.moveTo(X-W*.16,H*.8+k*H*.015);x.lineTo(X+W*.16,H*.8+k*H*.015);x.stroke();}x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=4;label(x,t,X,H*.74,14,'#fff');x.restore();});
+      if(leaf)drawS(x,SP_.leaf(leaf.b),W/2,leaf.y*H,Math.min(90,W*.22),Math.sin(s.T*3)*.15);fly.forEach(f=>{const p=f.t/.5;drawS(x,SP_.leaf(f.b),W/2+f.dir*W*.32*p,.45*H+(H*.35)*p-Math.sin(p*Math.PI)*H*.15,Math.min(90,W*.22)*(1-p*.4),f.dir*p*2);});
+      if(leaf&&leaf.t>0){x.fillStyle='rgba(255,255,255,.6)';x.fillRect(W*.3,H*.62,W*.4*(1-leaf.t/Math.max(1.1,2.6-s.T*.04)),4);}},
+    down(s,px){sx0=px;},up(s){if(sx0!=null){sort(s,sx0<s.W/2?-1:1);sx0=null;}},move(s,px,py,d){if(d&&sx0!=null&&Math.abs(px-sx0)>40){sort(s,px<sx0?-1:1);sx0=null;}},
+    endMsg:s=>`You sorted ${pl(good,'good leaf')} and threw out ${pl(badN,'spoiled one')}${wrong?`, with ${pl(wrong,'mistake')}`:''}.`});};
+// 9. Hidden Crickets: sweep a lantern through the dark grass to find singing crickets
+GAMES.hidden=(el,api)=>{let crs=[],lx=.5,ly=.6,found=0,grass=[];
+  return arcade(el,api,{lead:'Crickets are singing somewhere in the dark grass. Drag your lantern to light the ground, listen for the chirps getting louder, and tap a cricket when you see it. 45 seconds.',dur:45,start:'Drag the lantern',hud:s=>`${found} found`,
+    init(){const place=()=>({x:.08+Math.random()*.84,y:.35+Math.random()*.58,a:Math.random()*6,s:.8+Math.random()*.4,found:false,ft:0});for(let i=0;i<6;i++)crs.push(place());for(let i=0;i<260;i++)grass.push([Math.random(),.3+Math.random()*.7,10+Math.random()*18,Math.random()]);},
+    step(s,dt){crs.forEach(c=>{if(c.found){c.ft+=dt;}});crs=crs.filter(c=>!c.found||c.ft<.8);while(crs.filter(c=>!c.found).length<4)crs.push({x:.08+Math.random()*.84,y:.35+Math.random()*.58,a:Math.random()*6,s:.8+Math.random()*.4,found:false,ft:0});
+      s.ch=(s.ch||0)-dt;if(s.ch<=0){s.ch=.5;let d=9;crs.forEach(c=>{if(!c.found)d=Math.min(d,Math.hypot(c.x-lx,c.y-ly));});if(d<.5)sfx('pluck',2200+Math.random()*300);}},
+    draw(s,x,W,H){if(!s.bg)s.bg=bgOf('fireflies',s);x.drawImage(s.bg,0,0,W,H);
+      crs.forEach(c=>{x.save();x.globalAlpha=c.found?1-c.ft/.8:1;drawS(x,SP_.cricket(),c.x*W,c.y*H-(c.found?c.ft*60:0),30*c.s,c.a);x.restore();});
+      grass.forEach(([gx,gy,h,b])=>{x.strokeStyle=`rgba(${30+b*30},${70+b*50},${30+b*20},.95)`;x.lineWidth=2;x.beginPath();x.moveTo(gx*W,gy*H);x.quadraticCurveTo(gx*W+4,gy*H-h*.6,gx*W+(b-.5)*10,gy*H-h);x.stroke();});
+      const X=lx*W,Y=ly*H,R=Math.min(W,H)*.2;x.save();const dk=x.createRadialGradient(X,Y,R*.35,X,Y,R*1.15);dk.addColorStop(0,'rgba(0,0,0,0)');dk.addColorStop(1,'rgba(2,6,10,.94)');x.fillStyle=dk;x.fillRect(0,0,W,H);
+      const lg=x.createRadialGradient(X,Y,0,X,Y,R);lg.addColorStop(0,'rgba(255,200,120,.25)');lg.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=lg;x.fillRect(0,0,W,H);x.restore();drawS(x,SP_.lanternR(),X+R*.55,Y-R*.6,34);},
+    down(s,px,py){lx=px/s.W;ly=py/s.H;for(const c of crs){if(c.found)continue;if(Math.hypot(c.x*s.W-px,c.y*s.H-py)<26){c.found=true;found++;s.add(3,'Found one! +3');sfx('chime');return;}}},
+    move(s,px,py){lx=px/s.W;ly=py/s.H;},
+    endMsg:s=>`You found ${pl(found,'cricket')} singing in the grass.`});};
+
+// 10. Acorn Drop: drop acorns through the branches into the squirrels' baskets
+GAMES.pachinko=(el,api)=>{const VALS=[1,3,6,3,1];let pegs=[],balls=[],left=10,tot=0,aimX=.5;
+  return arcade(el,api,{lead:'Drop acorns from the old oak for the squirrels. Tap along the top to let an acorn fall from there. It bounces off the branches into a basket below. The middle basket is worth the most. Ten acorns.',start:'Tap the top to drop',hud:s=>`${left} acorns left`,
+    init(){for(let r=0;r<7;r++)for(let c=0;c<(r%2?6:7);c++)pegs.push([(c+(r%2?1:.5))/7,.2+r*.09]);},
+    step(s,dt){const W=s.W,H=s.H,R=10/W;balls.forEach(b=>{if(b.done)return;b.vy+=1.1*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.r+=b.vx*dt*20;if(b.x<.03){b.x=.03;b.vx=Math.abs(b.vx)*.6;}if(b.x>.97){b.x=.97;b.vx=-Math.abs(b.vx)*.6;}
+        pegs.forEach(([px,py])=>{const dx=(b.x-px)*W,dy=(b.y-py)*H,d=Math.hypot(dx,dy);if(d<16&&d>0){const nx=dx/d,ny=dy/d,vxp=b.vx*W,vyp=b.vy*H,dot=vxp*nx+vyp*ny;if(dot<0){b.vx=(vxp-1.6*dot*nx)/W*.75+(Math.random()-.5)*.05;b.vy=(vyp-1.6*dot*ny)/H*.75;b.x=px+nx*16/W;b.y=py+ny*16/H;sfx('clack');}}});
+        if(b.y>.9){b.done=true;const k=clamp(Math.floor(b.x*5),0,4);tot+=VALS[k];s.add(VALS[k],`+${VALS[k]}`);sfx(VALS[k]>=6?'chime':'pluck',500);if(left<=0&&balls.every(q=>q.done))s.finish();}});},
+    draw(s,x,W,H){if(!s.bg)s.bg=bgOf('lilyhop',s);x.drawImage(s.bg,-W*.3,0,W*2,H);x.fillStyle='rgba(30,20,10,.25)';x.fillRect(0,0,W,H);
+      const bk=x.createLinearGradient(0,0,0,H*.15);bk.addColorStop(0,'#4a3018');bk.addColorStop(1,'#6a4424');x.fillStyle=bk;x.fillRect(0,0,W,H*.12);for(let i=0;i<8;i++){x.fillStyle='rgba(60,100,40,.9)';x.beginPath();x.ellipse(i*W/7,H*.1,40,18,0,0,7);x.fill();}
+      pegs.forEach(([px,py])=>{const g=x.createRadialGradient(px*W-3,py*H-3,1,px*W,py*H,8);g.addColorStop(0,'#a8784a');g.addColorStop(1,'#4a2e18');x.fillStyle=g;x.beginPath();x.arc(px*W,py*H,7,0,7);x.fill();});
+      VALS.forEach((v,k)=>{const X=(k+.5)*W/5,bw=W/5-8;shad(x,X,H*.99,bw*.5,6,.4);const bb=x.createLinearGradient(X-bw/2,0,X+bw/2,0);bb.addColorStop(0,'#8a6030');bb.addColorStop(.5,'#c8964a');bb.addColorStop(1,'#8a6030');x.fillStyle=bb;x.fillRect(X-bw/2,H*.9,bw,H*.1);label(x,'+'+v,X,H*.965,15,'#fff');});
+      if(left>0&&!balls.some(b=>!b.done)){x.globalAlpha=.6;drawS(x,SP_.acorn(),aimX*W,H*.06,22);x.globalAlpha=1;}balls.forEach(b=>{if(!b.done)drawS(x,SP_.acorn(),b.x*W,b.y*H,22,b.r);});},
+    down(s,px,py){aimX=clamp(px/s.W,.05,.95);if(left<=0||balls.some(b=>!b.done))return;left--;balls.push({x:aimX,y:.06,vx:0,vy:0,r:0,done:false});sfx('whoosh');},
+    move(s,px){aimX=clamp(px/s.W,.05,.95);},
+    endMsg:s=>`Your acorns earned ${tot} points in the squirrels' baskets.`});};
+
+// 11. Silk Spools: swap neighbouring spools to line up three of a colour
+GAMES.match3=(el,api)=>{const COLS=['#b8322a','#2f5a9a','#e0b04a','#3f8a5a','#8a3a8a','#e88aa8'],N=6;let g=[],sel=null,anim=0,cleared=0,combo=0;
+  const rnd=()=>Math.random()*COLS.length|0;const find=()=>{const m=new Set();for(let y=0;y<N;y++)for(let x_=0;x_<N;x_++){const c=g[y][x_];if(x_<N-2&&g[y][x_+1]===c&&g[y][x_+2]===c)[0,1,2].forEach(k=>m.add(y*N+x_+k));if(y<N-2&&g[y+1][x_]===c&&g[y+2][x_]===c)[0,1,2].forEach(k=>m.add((y+k)*N+x_));}return m;};
+  const collapse=()=>{for(let x_=0;x_<N;x_++){const col=[];for(let y=N-1;y>=0;y--)if(g[y][x_]>=0)col.push(g[y][x_]);for(let y=N-1,k=0;y>=0;y--,k++)g[y][x_]=k<col.length?col[k]:rnd();}};
+  const geo=s=>{const S=Math.min(s.W,s.H)-12,cs=S/N;return{ox:(s.W-S)/2,oy:(s.H-S)/2,cs};};
+  return arcade(el,api,{lead:'Thread spools in the cloud loom pavilion. Tap a spool, then tap a neighbour to swap them. Line up three or more of one colour to wind them onto the loom. Chains score extra. 60 seconds.',dur:60,start:'Tap a spool',
+    init(){do{g=[...Array(N)].map(()=>[...Array(N)].map(rnd));}while(find().size);},
+    step(s,dt){if(anim>0){anim-=dt;if(anim<=0){const m=find();if(m.size){combo++;m.forEach(k=>g[k/N|0][k%N]=-1);cleared+=m.size;s.add(Math.ceil(m.size/3)+(combo>1?combo:0),combo>1?`Chain ×${combo}!`:null);sfx('chime');anim=.25;setTimeout(()=>{collapse();anim=.25;},120);}else combo=0;}}},
+    draw(s,x,W,H){if(!s.bg)s.bg=bgOf('silk',s);x.drawImage(s.bg,0,0,W,H);const {ox,oy,cs}=geo(s);x.fillStyle='rgba(60,40,24,.55)';x.fillRect(ox-6,oy-6,cs*N+12,cs*N+12);
+      for(let y=0;y<N;y++)for(let x_=0;x_<N;x_++){const c=g[y][x_];if(c<0)continue;const X=ox+(x_+.5)*cs,Y=oy+(y+.5)*cs;if(sel&&sel[0]===x_&&sel[1]===y){x.fillStyle='rgba(255,240,180,.5)';x.fillRect(X-cs/2,Y-cs/2,cs,cs);}drawS(x,SP_.spool(COLS[c]),X,Y,cs*.8);}},
+    down(s,px,py){if(anim>0)return;const {ox,oy,cs}=geo(s),gx=Math.floor((px-ox)/cs),gy=Math.floor((py-oy)/cs);if(gx<0||gy<0||gx>=N||gy>=N)return;
+      if(!sel){sel=[gx,gy];sfx('pluck',600);return;}const [sx,sy]=sel;sel=null;if(Math.abs(sx-gx)+Math.abs(sy-gy)!==1){sel=[gx,gy];return;}
+      [g[sy][sx],g[gy][gx]]=[g[gy][gx],g[sy][sx]];if(find().size){anim=.15;sfx('clack');}else{[g[sy][sx],g[gy][gx]]=[g[gy][gx],g[sy][sx]];s.say('No match',.5);sfx('bad');}},
+    endMsg:s=>`You wound ${pl(cleared,'spool')} of silk onto the loom.`});};
+
+// 12. Dye Vats: mix red, yellow and blue dye to match the silk sample
+GAMES.dyevat=(el,api)=>{const ryb=(r,y,b)=>{const C_={w:[1,1,1],r:[1,0,0],y:[1,1,0],b:[.163,.373,.6],o:[1,.5,0],p:[.5,0,.5],g:[0,.66,.2],k:[.2,.094,0]},l=(a,b_,t)=>a.map((v,i)=>v+(b_[i]-v)*t);
+    const m=Math.max(r,y,b,1e-6);r/=m;y/=m;b/=m;const c00=l(C_.w,C_.r,r),c10=l(C_.y,C_.o,r),c01=l(C_.b,C_.p,r),c11=l(C_.g,C_.k,r),c0=l(c00,c10,y),c1=l(c01,c11,y);return l(c0,c1,b);};
+  const mix=d=>{const tot=d[0]+d[1]+d[2]+d[3];if(!tot)return[.93,.9,.84];const c=ryb(d[0],d[1],d[2]),w=d[3]/tot;return c.map(v=>v+(1-v)*w*.9);};
+  const css=c=>`rgb(${c.map(v=>Math.round(clamp(v,0,1)*255)).join(',')})`;let drops=[0,0,0,0],tgt=null,round=0,stars=[];
+  const newT=()=>{let t;do{t=[Math.random()*4|0,Math.random()*4|0,Math.random()*4|0,Math.random()<.4?1+(Math.random()*2|0):0];}while(t[0]+t[1]+t[2]<2);tgt=mix(t);drops=[0,0,0,0];};
+  const VATS=[['Red','#c8281c'],['Yellow','#f2c020'],['Blue','#2a50a0'],['White','#f4f0e6']];const vr=(s,i)=>[s.W*(.02+i*.245),s.H*.62,s.W*.23,s.H*.2];const dip=s=>[s.W*.08,s.H*.88,s.W*.4,s.H*.09],clr=s=>[s.W*.52,s.H*.88,s.W*.4,s.H*.09];
+  return arcade(el,api,{lead:'Dye silk to match the sample. Tap a vat to add a drop of red, yellow, blue or white dye to the mixing bowl, then Dip the silk. The closer the colour, the more karma. Six samples.',start:'Tap a vat',hud:s=>`Sample ${Math.min(6,round+1)} of 6`,
+    init(){newT();},
+    draw(s,x,W,H){if(!s.bg)s.bg=bgOf('silk',s);x.drawImage(s.bg,0,0,W,H);x.fillStyle='rgba(40,28,20,.35)';x.fillRect(0,0,W,H);
+      const sw=(X,c,t)=>{x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=8;x.fillStyle=css(c);x.beginPath();x.moveTo(X-W*.17,H*.08);x.quadraticCurveTo(X,H*.05,X+W*.17,H*.08);x.lineTo(X+W*.15,H*.3);x.quadraticCurveTo(X,H*.33,X-W*.15,H*.3);x.fill();x.restore();
+        const gl=x.createLinearGradient(X-W*.17,0,X+W*.17,0);gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.5,'rgba(255,255,255,.22)');gl.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=gl;x.fillRect(X-W*.17,H*.07,W*.34,H*.24);x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=4;label(x,t,X,H*.37,13,'#fff');x.restore();};
+      sw(W*.27,tgt,'Sample');sw(W*.73,mix(drops),'Your dye');
+      drawS(x,SP_.vat(css(mix(drops))),W/2,H*.5,Math.min(120,W*.3));
+      VATS.forEach(([n,c],i)=>{const r=vr(s,i);drawS(x,SP_.vat(c),r[0]+r[2]/2,r[1]+r[3]*.42,r[2]*.92);x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=4;label(x,`${n} · ${drops[i]}`,r[0]+r[2]/2,r[1]+r[3]+4,12,'#fff');x.restore();});
+      btnDraw(x,dip(s),'Dip the silk',true,!(drops[0]+drops[1]+drops[2]));btnDraw(x,clr(s),'Empty bowl',false);
+      if(stars.length){x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=4;x.fillStyle='#fff';x.font='600 12px system-ui';x.textAlign='left';x.fillText(stars.map(v=>v+'★').join(' '),8,H*.45);x.restore();}},
+    down(s,px,py){for(let i=0;i<4;i++)if(inR(px,py,vr(s,i))){if(drops.reduce((a,b)=>a+b,0)<14){drops[i]++;sfx('pluck',300+i*120);}return;}
+      if(inR(px,py,clr(s))){drops=[0,0,0,0];sfx('whoosh');return;}
+      if(inR(px,py,dip(s))&&drops[0]+drops[1]+drops[2]){const c=mix(drops),d=Math.hypot(...c.map((v,i)=>v-tgt[i]));const st=d<.06?3:d<.13?2:d<.24?1:0;stars.push(st);s.add(st*2+(st===3?1:0),['Not close at all','Close','Very close!','A perfect match!'][st]);sfx(st?'chime':'bad');round++;if(round>=6)s.finish();else newT();}},
+    endMsg:s=>`You dyed six bolts of silk and earned ${stars.reduce((a,b)=>a+b,0)} of 18 stars.`});};
 
 function cvSetup(box){const cn=box.querySelector('canvas'),x=cn.getContext('2d');const st={W:300,H:300,dp:1};const fit=()=>{st.W=box.clientWidth;st.H=box.clientHeight;st.dp=Math.min(2.5,window.devicePixelRatio||1);cn.width=st.W*st.dp;cn.height=st.H*st.dp;st.bg=null;};fit();const ro=new ResizeObserver(fit);ro.observe(box);st.ro=ro;st.x=x;return st;}
 GAMES.rake=(el,api)=>{
