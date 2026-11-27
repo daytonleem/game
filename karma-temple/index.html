@@ -2398,24 +2398,100 @@ GAMES.harvest=(el,api)=>{
   return{stop(){cancelAnimationFrame(raf);clearTimeout(tm);}};
 };
 GAMES.well=(el,api)=>{
-  el.innerHTML=`<p class="lead">Pull the rope when the marker is in the green. A smooth pull lifts the bucket without spilling; a jerky one splashes water out. Bring up three buckets.</p>
-  <div class="wellsc" id="wsc"></div><div class="gauge" id="wg" style="background:linear-gradient(90deg,#e2b48a,#efe2c8 30%,#efe2c8 70%,#e2b48a)"><div class="zone" id="wz" style="background:rgba(95,191,90,.55);border-color:#3f8a2a"></div><i class="needle"></i></div><button class="btn pri big" id="wpull">Pull the rope</button>`;
-  const nd=el.querySelector('.needle'),wz=el.querySelector('#wz'),sc=el.querySelector('#wsc');let b=0,stepN=0,water=100,total=0,raf,tm,pos=0,t0=performance.now(),zone=[.4,.6],busy=false;const STEPS=6;
-  const setZone=()=>{const w=.24-b*.05,c=.25+Math.random()*.5;zone=[c-w/2,c+w/2];wz.style.left=zone[0]*100+'%';wz.style.width=(zone[1]-zone[0])*100+'%';};setZone();
-  const draw=()=>{const y=230-stepN*30,wl=water/100;sc.innerHTML=`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="#bcd2dc"/><rect x="0" y="40" width="300" height="260" fill="#6b5a44"/>
-    <rect x="80" y="40" width="140" height="260" fill="#1c1812"/>${[...Array(9)].map((_,i)=>`<rect x="${i%2?62:58}" y="${50+i*28}" width="22" height="24" rx="3" fill="#8f8b83"/><rect x="${i%2?216:220}" y="${50+i*28}" width="22" height="24" rx="3" fill="#8f8b83"/>`).join('')}
-    <rect x="84" y="262" width="132" height="38" fill="#2a5a6a"/><path d="M90 262q20-6 40 0t40 0 40 0" stroke="#4a8a9a" stroke-width="3" fill="none"/>
-    <rect x="40" y="18" width="220" height="14" rx="4" fill="#5d3d26"/><circle cx="150" cy="25" r="12" fill="#3a2716"/><path d="M150 25V${y}" stroke="#d9c79a" stroke-width="3"/>
-    <g transform="translate(150 ${y})"><path d="M-26 0h52l-6 40h-40z" fill="#9a7048" stroke="#5d3d26" stroke-width="3"/><path d="M-24 8h48" stroke="#5d3d26" stroke-width="3"/><path d="M${-22+4*(1-wl)} ${6+30*(1-wl)}h${44-8*(1-wl)}l-3 ${32-30*(1-wl)}h-38z" fill="#4aa0c0" opacity="${wl>0?.9:0}"/><path d="M-26 0q26-26 52 0" stroke="#3a2716" stroke-width="3" fill="none"/></g>
-    <text x="150" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Zen Maru Gothic">Bucket ${Math.min(3,b+1)} of 3 · ${Math.round(water)}% full</text></svg>`;};
-  draw();
-  const tick=now=>{pos=(1-Math.cos((now-t0)/1000*Math.PI*(1+b*.35)))/2;nd.style.left=pos*100+'%';raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);
-  el.querySelector('#wpull').onclick=()=>{if(busy)return;const ok=pos>=zone[0]&&pos<=zone[1];stepN++;
-    if(ok){sfx('pluck',392+stepN*40);}else{const loss=Math.abs(pos-(zone[0]+zone[1])/2)>.3?25:14;water=Math.max(0,water-loss);sfx('plop');}
-    draw();api.stat(ok?'Smooth pull':'Splash!');
-    if(stepN>=STEPS){busy=true;const pts=Math.round(water*15/100);total+=pts;sfx(pts>=12?'good':'pluck',523);api.stat(`Bucket ${b+1}: ${Math.round(water)}% · +${pts}`);b++;
-      tm=setTimeout(()=>{if(b>=3){api.end(total,`You drew three buckets with ${total} of 45 points of water. ${total>=38?'Barely a drop spilled.':'The temple garden still gets its water.'}`);return;}stepN=0;water=100;setZone();draw();busy=false;},1200);}};
-  return{stop(){cancelAnimationFrame(raf);clearTimeout(tm);}};
+  el.innerHTML=`<p class="lead">Drag left and right to steer the bucket down the old well past rocks and roots, and catch fireflies on the way. At the bottom, hold to fill, but let go before the frog leaps in! Then hold to haul it up: every knock against the stones spills water.</p>
+  <div class="cvbox" id="wbx" style="height:clamp(380px,64svh,640px)"><canvas></canvas></div>
+  <div class="row"><span class="pill" id="wB">Bucket 1 of 3</span><span class="pill" id="wW">Water 0</span><span class="pill" id="wF">Fireflies 0</span></div>`;
+  const box=el.querySelector('#wbx'),C_=cvSetup(box),x=C_.x;const DEPTH=2400,BW=.2;
+  let n=0,total=0,ffTotal=0,spills=0,frogs=0,raf,tm,last=0,T=0;
+  let ph,by,bx,tx,vy,water,cap,dents,obs,ffs,ffGot,holding=false,frog=null,msg='',msgT=0,shake=0,drops=[],ripple=0,fillT=0;
+  const say=(t,d)=>{msg=t;msgT=d||1.6;};
+  const brick=(()=>{const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');g.fillStyle='#3a332a';g.fillRect(0,0,256,256);
+    for(let r=0;r<8;r++)for(let k=-1;k<4;k++){const w=64,h=32,xx=k*w+(r%2)*32,yy=r*h;const v=70+Math.random()*40|0;g.fillStyle=`rgb(${v+18},${v+10},${v})`;g.fillRect(xx+2,yy+2,w-4,h-4);
+      for(let i=0;i<30;i++){g.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:255},0,.05)`;g.fillRect(xx+2+Math.random()*(w-6),yy+2+Math.random()*(h-6),3,3);}
+      if(Math.random()<.25){g.fillStyle='rgba(80,110,50,.45)';g.beginPath();g.ellipse(xx+Math.random()*w,yy+h-4,10+Math.random()*12,5,0,0,7);g.fill();}}return c;})();
+  function layout(){obs=[];ffs=[];let y=420;const lvl=n;
+    while(y<DEPTH-260){const side=Math.random()<.5?-1:1,len=.32+Math.random()*(.22+lvl*.05);obs.push({y,side,len,t:Math.random()<.35?'root':'rock',h:34+Math.random()*24,seed:Math.random()*99});
+      if(Math.random()<.35)obs.push({y:y+90+Math.random()*40,side:-side,len:.25+Math.random()*.2,t:'rock',h:30,seed:Math.random()*99});
+      ffs.push({x:(Math.random()*1.3-.65),y:y+130+Math.random()*60,got:false,ph:Math.random()*6});y+=Math.max(210,330-lvl*40)+Math.random()*90;}}
+  function start(){ph='down';by=60;bx=0;tx=0;vy=0;water=0;dents=0;cap=15;ffGot=0;frog=null;fillT=0;layout();
+    el.querySelector('#wB').textContent=`Bucket ${n+1} of 3`;upd();say('Drag to steer the bucket down',2.2);}
+  const upd=()=>{el.querySelector('#wW').textContent=`Water ${Math.round(water)}/${cap}`;el.querySelector('#wF').textContent=`Fireflies ${ffTotal+ffGot}`;api.stat(`${total} karma`);};
+  const shaftX=()=>({L:C_.W*.1,R:C_.W*.9});
+  const toScreenX=v=>{const s=shaftX();return (s.L+s.R)/2+v*(s.R-s.L)/2;};
+  function hitTest(){for(const o of obs){if(Math.abs(o.y-by)>o.h/2+22)continue;const edge=o.side*(1-o.len);if(o.side<0?bx-BW<edge:bx+BW>edge)return o;}return null;}
+  function finishBucket(){ph='done';const pts=Math.round(water)+ffGot;total+=pts;ffTotal+=ffGot;n++;upd();sfx(water>=10?'win':'good');
+    say(water>=12?`A brimming bucket! +${pts}`:water>0?`Bucket up: ${Math.round(water)} water · +${pts}`:`An empty bucket… +${pts}`,2);
+    tm=setTimeout(()=>{if(n>=3){const parts=[`Three buckets drawn for ${total} karma`];if(ffTotal)parts.push(`${pl(ffTotal,'firefly')} caught`);if(frogs)parts.push(`${frogs===1?'a frog':frogs+' frogs'} scooped up by mistake`);if(spills)parts.push(`${pl(spills,'knock')} on the walls`);
+      api.end(total,parts.join(', ')+'. '+(total>=40?'The temple garden drinks deeply tonight.':'The garden is grateful for every drop.'));}else start();},1900);}
+  function step(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;T+=dt;msgT-=dt;shake=Math.max(0,shake-dt*3);ripple+=dt;
+    bx+=(tx-bx)*Math.min(1,dt*9);bx=clamp(bx,-1+BW,1-BW);
+    if(ph==='down'){vy=Math.min(360+n*50,vy+dt*500);by+=vy*dt;const o=hitTest();if(o&&!o.hit){o.hit=true;dents++;cap=Math.max(6,15-dents*2);vy=60;shake=1;sfx('clack');say(`Clunk! The bucket is dented: holds ${cap} now`,1.6);tx=bx=o.side*(1-o.len)-o.side*(BW+.02);}
+      if(by>=DEPTH-120){by=DEPTH-120;ph='fill';fillT=0;frog={t:0,at:1+Math.random()*2.2,state:'wait'};say('Hold to fill. Watch the frog!',2);upd();}}
+    else if(ph==='fill'){if(holding){water=Math.min(cap,water+dt*7);if(Math.random()<.3)sfx('plop');}by=DEPTH-120+(holding?26:0);fillT+=dt;
+      if(frog){frog.t+=dt;if(frog.state==='wait'&&frog.t>frog.at){frog.state='warn';frog.t0=frog.t;sfx('pluck',98);sfx('pluck',82);say('Croak! Let go!',1);}
+        if(frog.state==='warn'&&frog.t-frog.t0>.7){frog.state='jump';frog.t0=frog.t;if(holding){frogs++;water=Math.max(0,water*.4);holding=false;sfx('bad');say('A frog jumped in and splashed out half the water!',2);for(let i=0;i<14;i++)drops.push({x:bx,y:by,vx:(Math.random()-.5)*2,vy:-Math.random()*300,t:0});}else{sfx('plop');}}
+        if(frog.state==='jump'&&frog.t-frog.t0>1.1){frog={t:0,at:1.2+Math.random()*2,state:'wait'};}}
+      upd();}
+    else if(ph==='up'){if(holding){vy=Math.max(-(300+n*30),vy-dt*700);}else vy=Math.min(160,vy+dt*500);by+=vy*dt;by=Math.min(DEPTH-120,by);
+      const o=hitTest();if(o&&!o.hit2){o.hit2=true;spills++;const lost=Math.min(water,3+n);water-=lost;shake=1;sfx('clack');sfx('plop');say(`Knock! −${Math.round(lost)} water`,1.2);for(let i=0;i<10;i++)drops.push({x:bx,y:by,vx:(Math.random()-.5)*2,vy:Math.random()*80,t:0});vy=80;upd();}
+      if(by<=60){by=60;finishBucket();}}
+    for(const f of ffs){if(f.got)continue;const fy=f.y+Math.sin(T*2+f.ph)*12,fx=f.x+Math.cos(T*1.5+f.ph)*.08;if(Math.abs(fy-by)<36&&Math.abs(fx-bx)<BW+.06){f.got=true;ffGot++;sfx('chime');upd();}}
+    drops.forEach(d=>{d.t+=dt;d.vy+=900*dt;d.y+=d.vy*dt;d.x+=d.vx*dt*.4;});drops=drops.filter(d=>d.t<1);
+    draw();raf=requestAnimationFrame(step);}
+  function draw(){const W=C_.W,H=C_.H,s=shaftX();x.setTransform(C_.dp,0,0,C_.dp,0,0);
+    const camY=clamp(by-H*.42,-40,DEPTH-H+20)+(shake?(Math.random()-.5)*8*shake:0);const sy=v=>v-camY;
+    // shaft walls (brick texture, darker with depth)
+    const pat=x.createPattern(brick,'repeat');x.save();x.translate(0,-camY%256);x.fillStyle=pat;x.fillRect(0,-256,W,H+512);x.restore();
+    const dk=x.createLinearGradient(0,0,0,H);const d0=clamp(camY/DEPTH,0,1),d1=clamp((camY+H)/DEPTH,0,1);dk.addColorStop(0,`rgba(5,6,8,${.25+d0*.55})`);dk.addColorStop(1,`rgba(5,6,8,${.25+d1*.55})`);x.fillStyle=dk;x.fillRect(0,0,W,H);
+    const sh=x.createLinearGradient(s.L,0,s.R,0);sh.addColorStop(0,'rgba(0,0,0,.55)');sh.addColorStop(.18,'rgba(0,0,0,0)');sh.addColorStop(.82,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=sh;x.fillRect(0,0,W,H);
+    // sky opening and light shaft
+    if(sy(0)>-200){const g=x.createLinearGradient(0,sy(-60),0,sy(60));g.addColorStop(0,'#cfe0ea');g.addColorStop(1,'rgba(207,224,234,0)');x.fillStyle=g;x.fillRect(0,sy(-200),W,260);
+      x.fillStyle='#5d3d26';x.fillRect(W*.05,sy(-30),W*.9,16);x.fillStyle='#3a2716';x.beginPath();x.arc(W/2,sy(-22),14,0,7);x.fill();}
+    const lg=x.createRadialGradient(W/2,sy(0),10,W/2,sy(0),H*1.4);lg.addColorStop(0,'rgba(255,240,200,.18)');lg.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=lg;x.fillRect(0,0,W,H);
+    // water at the bottom
+    const wy=sy(DEPTH-90);if(wy<H+40){const g=x.createLinearGradient(0,wy,0,wy+120);g.addColorStop(0,'#2c5a64');g.addColorStop(1,'#0c1c20');x.fillStyle=g;x.fillRect(s.L-10,wy,s.R-s.L+20,200);
+      x.save();x.beginPath();x.rect(s.L-10,wy-40,s.R-s.L+20,240);x.clip();x.strokeStyle='rgba(180,220,230,.35)';x.lineWidth=2;for(let i=0;i<3;i++){const r=((ripple*40+i*40)%120);x.beginPath();x.ellipse(toScreenX(bx),wy+6,r*1.4,r*.25,0,0,7);x.stroke();}x.restore();
+      // lily pad + frog
+      const fx=toScreenX(.55),fy=wy+10;x.fillStyle='#4f7a32';x.beginPath();x.ellipse(fx,fy,34,10,0,.3,Math.PI*2-.2);x.lineTo(fx,fy);x.fill();
+      if(frog){let jx=fx,jy=fy-12,sc_=1;if(frog.state==='warn'){jy-=Math.abs(Math.sin(T*30))*3;}if(frog.state==='jump'){const u=Math.min(1,(frog.t-frog.t0)/.7);jx=fx+(toScreenX(bx)-fx)*u;jy=fy-12-Math.sin(u*Math.PI)*90+(u>=1?20:0);}
+        x.fillStyle='#5f9a3a';x.beginPath();x.ellipse(jx,jy,16*sc_,11*sc_,0,0,7);x.fill();x.fillStyle='#7fbf4a';x.beginPath();x.ellipse(jx,jy+3,10,6,0,0,7);x.fill();
+        [-1,1].forEach(sd=>{x.fillStyle='#5f9a3a';x.beginPath();x.arc(jx+sd*8,jy-9,5,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(jx+sd*8,jy-10,3,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(jx+sd*8,jy-10,1.6,0,7);x.fill();});
+        if(frog.state==='warn'){x.fillStyle='#fff';x.font='800 16px system-ui';x.textAlign='center';x.fillText('CROAK!',jx,jy-26);}}}
+    // obstacles
+    obs.forEach(o=>{const yy=sy(o.y);if(yy<-80||yy>H+80)return;const wallX=o.side<0?s.L:s.R,tip=toScreenX(o.side*(1-o.len));
+      if(o.t==='rock'){const rx=Math.abs(tip-wallX)+6,ry=o.h/2+4,g=x.createRadialGradient(wallX+(tip-wallX)*.55,yy-ry*.4,2,wallX+(tip-wallX)*.4,yy,rx*1.1);g.addColorStop(0,o.hit||o.hit2?'#a08a74':'#b4afa4');g.addColorStop(.6,'#7f7a70');g.addColorStop(1,'#3f3b36');
+        x.fillStyle=g;x.beginPath();for(let i=0;i<=24;i++){const a=-Math.PI/2+i/24*Math.PI,r=1+.06*Math.sin(o.seed+i*.55);x.lineTo(wallX+(o.side<0?1:-1)*Math.cos(a)*rx*r,yy+Math.sin(a)*ry*r);}x.closePath();x.fill();
+        x.fillStyle='rgba(90,120,55,.75)';x.beginPath();x.ellipse(wallX+(tip-wallX)*.35,yy-ry*.75,rx*.35,4,0,0,7);x.fill();}
+      else{x.strokeStyle='#5a3a22';x.lineCap='round';x.lineWidth=12;x.beginPath();x.moveTo(wallX,yy-8);x.bezierCurveTo((wallX*2+tip)/3,yy-20,(wallX+tip*2)/3,yy+16,tip,yy+4);x.stroke();
+        x.lineWidth=4;for(let i=1;i<4;i++){const px=wallX+(tip-wallX)*i/4;x.beginPath();x.moveTo(px,yy);x.quadraticCurveTo(px+(o.side<0?6:-6),yy+18,px+(o.side<0?2:-2),yy+30+i*3);x.stroke();}}});
+    // fireflies
+    ffs.forEach(f=>{if(f.got)return;const yy=sy(f.y+Math.sin(T*2+f.ph)*12);if(yy<-20||yy>H+20)return;const xx=toScreenX(f.x+Math.cos(T*1.5+f.ph)*.08),a=.6+.4*Math.sin(T*6+f.ph);
+      const g=x.createRadialGradient(xx,yy,0,xx,yy,22);g.addColorStop(0,`rgba(255,240,140,${a})`);g.addColorStop(1,'rgba(255,240,140,0)');x.fillStyle=g;x.fillRect(xx-22,yy-22,44,44);x.fillStyle='#fff8c0';x.beginPath();x.arc(xx,yy,3,0,7);x.fill();});
+    // rope and bucket
+    const bsx=toScreenX(bx),bsy=sy(by);x.strokeStyle='#d9c79a';x.lineWidth=3;x.beginPath();x.moveTo(W/2,sy(-22));x.quadraticCurveTo(W/2,(sy(-22)+bsy)/2,bsx,bsy-30);x.stroke();
+    const bw=(s.R-s.L)/2*BW;x.save();x.translate(bsx,bsy);x.strokeStyle='#2a2420';x.lineWidth=3;x.beginPath();x.moveTo(-bw*.9,-18);x.quadraticCurveTo(0,-36,bw*.9,-18);x.stroke();
+    x.fillStyle='#9a7048';x.beginPath();x.moveTo(-bw,-18);x.lineTo(bw,-18);x.lineTo(bw*.82,22);x.lineTo(-bw*.82,22);x.fill();x.strokeStyle='rgba(60,40,20,.5)';x.lineWidth=1.5;for(let i=-3;i<=3;i++){x.beginPath();x.moveTo(i*bw/3.5,-18);x.lineTo(i*bw/4.2,22);x.stroke();}
+    x.strokeStyle='#3a3a40';x.lineWidth=4;[-10,12].forEach(yy=>{x.beginPath();x.moveTo(-bw*(yy<0?.97:.86),yy);x.lineTo(bw*(yy<0?.97:.86),yy);x.stroke();});
+    if(dents){x.fillStyle='rgba(30,20,10,.5)';for(let i=0;i<Math.min(4,dents);i++){x.beginPath();x.arc(-bw*.45+i*bw*.3,2+(i%2)*8,3.5,0,7);x.fill();}}
+    const wl=water/15;if(wl>0){x.fillStyle='#4aa0c0';x.beginPath();x.ellipse(0,-18+(1-wl)*8,bw*.92,5,0,0,7);x.fill();}
+    x.restore();
+    drops.forEach(d=>{x.fillStyle='rgba(150,210,230,.8)';x.beginPath();x.arc(toScreenX(d.x),sy(d.y),2.5,0,7);x.fill();});
+    // HUD: water meter + phase hint
+    const mx=W-22,mh=H*.36,my=H*.12;x.fillStyle='rgba(0,0,0,.45)';x.fillRect(mx-8,my,16,mh);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(mx-8,my,16,mh*(1-cap/15));x.fillStyle='#4aa0c0';x.fillRect(mx-6,my+mh*(1-water/15),12,mh*water/15);
+    x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1.5;x.strokeRect(mx-8,my,16,mh);
+    const hint=ph==='fill'?(holding?'Filling… let go when the frog croaks':'Hold to fill · tap ↑ Haul when ready'):ph==='up'?(holding?'Hauling… drag to dodge':'Hold to haul up'):ph==='down'?'Drag to steer':'';
+    if(hint){x.font='700 14px system-ui';const tw=x.measureText(hint).width+24;x.fillStyle='rgba(20,16,12,.65)';x.fillRect(W/2-tw/2,H-38,tw,28);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(hint,W/2,H-24);}
+    if(msgT>0&&msg){x.font='800 16px system-ui';const tw=x.measureText(msg).width+28;x.fillStyle='rgba(30,24,20,.8)';x.fillRect(W/2-tw/2,12,tw,32);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(msg,W/2,28);}
+    if(ph==='fill'){const bx_=W/2,by_=H-80;x.fillStyle=water>0?'#b8322a':'rgba(184,50,42,.5)';x.beginPath();x.roundRect?x.roundRect(bx_-70,by_-22,140,40,20):x.rect(bx_-70,by_-22,140,40);x.fill();x.fillStyle='#fff';x.font='800 16px system-ui';x.fillText('↑ Haul up',bx_,by_-2);}}
+  const pos=e=>{const r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+  const aim=px=>{const s=shaftX();tx=clamp((px-(s.L+s.R)/2)/((s.R-s.L)/2),-1+BW,1-BW);};
+  box.onpointerdown=e=>{e.preventDefault();box.setPointerCapture?.(e.pointerId);const [px,py]=pos(e);
+    if(ph==='fill'&&Math.abs(px-C_.W/2)<70&&Math.abs(py-(C_.H-82))<24){if(water>0){ph='up';vy=0;holding=false;say('Hold to haul it up!',1.4);sfx('whoosh');}return;}
+    holding=true;if(ph!=='fill')aim(px);};
+  box.onpointermove=e=>{if(ph==='fill')return;const [px]=pos(e);if(holding||e.pointerType==='mouse')aim(px);};
+  const up=()=>{holding=false;};box.onpointerup=up;box.onpointercancel=up;
+  start();raf=requestAnimationFrame(step);
+  return{stop(){cancelAnimationFrame(raf);clearTimeout(tm);C_.ro?.disconnect();}};
 };
 GAMES.mochi=(el,api)=>{
   let raf,tm,tm2,over=false,poundScore=0,dough=0;
