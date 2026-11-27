@@ -333,7 +333,7 @@ const pl=(n,w)=>n+' '+w+(n===1?'':'s');
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const TODAY=new Date().toISOString().slice(0,10);
 const S={karma:0,total:0,day:TODAY,done:[],best:{},bonusDay:'',lanternLv:1,owned:['robe-black','robe-grey'],robe:'',sound:0,name:'',gender:''};const SDEF=JSON.stringify(S);
-const RANKS=[[0,'Novice'],[80,'Pilgrim'],[200,'Acolyte'],[450,'Monk'],[900,'Senior Monk'],[1600,'Elder'],[2600,'Master'],[4000,'Abbot'],[6000,'Sage'],[9000,'Bodhisattva'],[13000,'Enlightened']];
+const RANKS=[[0,'Novice'],[80,'Pilgrim'],[200,'Acolyte'],[450,'Monk'],[900,'Senior Monk'],[1600,'Elder'],[2600,'Master'],[4000,'Abbot'],[6000,'Sage'],[9000,'Grand Master'],[13000,'Venerable Master']];
 const AREA_NEED=[0,0,80,200,450,900,1600],AREA_NAME=['','Main Courtyard','Mountain Shrine','Kitchen Garden','Bamboo Grove','Scripture Library','Summit Shrine'];
 // 2 x 3 grid: west column = Main (1), Mountain Shrine (2), Kitchen Garden (3); east column = Summit (6), Library (5), Bamboo (4)
 const REG=[null,[-15.9,-18.1,15.9,15],[-13.6,16.3,13.6,43.5],[-13.6,44.9,13.6,71.5],[18.4,44.9,45.6,71.5],[18.4,16.7,45.6,43.1],[18.4,-14.7,45.6,11.7]];
