@@ -355,16 +355,16 @@ const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const TODAY=new Date().toISOString().slice(0,10);
 const S={karma:0,total:0,day:TODAY,done:[],best:{},bonusDay:'',lanternLv:1,owned:['robe-black','robe-grey'],robe:'',sound:0,name:'',gender:''};const SDEF=JSON.stringify(S);
 const RANKS=[[0,'Novice'],[80,'Pilgrim'],[200,'Acolyte'],[450,'Monk'],[900,'Senior Monk'],[1600,'Elder'],[2600,'Master'],[4000,'Abbot'],[6000,'Sage'],[9000,'Grand Master'],[13000,'Venerable Master']];
-const AREA_NEED=[0,0,80,200,450,900,1600,2600,5200,3700,3100,6000,4400],AREA_NAME=['','Main Courtyard','Mountain Shrine','Kitchen Garden','Bamboo Grove','Scripture Library','Summit Shrine','Lotus Pond','Willow Bank','Dragon Boat Pier','Summer Market','Firefly Wood','Cloud Loom Pavilion'];
+const AREA_NEED=[0,0,80,200,450,900,1600,2600,3100,4400,5200,6000,3700],AREA_NAME=['','Main Courtyard','Mountain Shrine','Kitchen Garden','Bamboo Grove','Scripture Library','Summit Shrine','Lotus Pond','Willow Bank','Dragon Boat Pier','Summer Market','Firefly Wood','Cloud Loom Pavilion'];
 const REGION_OF=a=>a>=7?2:1;
 // 2 x 3 grid: west column = Main (1), Mountain Shrine (2), Kitchen Garden (3); east column = Summit (6), Library (5), Bamboo (4)
 const REG=[null,[-15.9,-18.1,15.9,15],[-13.6,16.3,13.6,43.5],[-13.6,44.9,13.6,71.5],[18.4,44.9,45.6,71.5],[18.4,16.7,45.6,43.1],[18.4,-14.7,45.6,11.7],
-  [-47.4,-16.6,-18.4,12.2],[-113.4,-16.6,-84.4,12.2],[-80.4,16.2,-51.4,42],[-47.4,16.2,-18.4,42],[-113.4,16.2,-84.4,42],[-80.4,-16.6,-51.4,12.2]];
+  [50.6,46,79.2,74.6],[50.6,16.7,79.2,42],[83.6,46,112.2,74.6],[116.6,46,145.2,74.6],[116.6,16.7,145.2,42],[83.6,16.7,112.2,42]];
 const CORR=[[[1,2],-1.5,15,1.5,16.3],[[2,3],-1.5,43.5,1.5,44.9],[[1,6],15.9,5.2,18.4,7.8],[[2,5],13.6,23.6,18.4,26.4],[[3,4],13.6,56.6,18.4,59.4],[[6,5],25.6,11.7,28.4,16.7],[[5,4],38.6,43.1,41.4,44.9],
-  [[1,7],-18.4,-2.9,-15.9,-.1],[[7,10],-34.3,12.2,-31.5,16.2],[[10,9],-51.4,26.8,-47.4,29.6],[[9,12],-67.2,12.2,-64.4,16.2],[[12,8],-84.4,-4.4,-80.4,-1.6],[[8,11],-100.2,12.2,-97.4,16.2]];
-const AREA_OFF={4:[32,-28.5],5:[32,-85.4],6:[32,-145.3],7:[-97.8,0],10:[-130.9,-29.8],9:[-130.8,-29.8],12:[-163.9,0],8:[-163.8,-32.8],11:[-196.9,0]};
+  [[4,7],45.6,59.7,50.6,62.5],[[7,8],77.4,42,80.2,46],[[8,12],79.2,31.1,83.6,33.9],[[12,9],96.5,42,99.3,46],[[9,10],112.2,56.6,116.6,59.4],[[10,11],129.6,42,132.4,46]];
+const AREA_OFF={4:[32,-28.5],5:[32,-85.4],6:[32,-145.3],7:[0,62.6],8:[0,0],12:[-0.1,32.8],9:[33,0],10:[32.9,0],11:[32.9,0]};
 const areaAt=(x,z)=>{for(let a=1;a<REG.length;a++){const r=REG[a];if(x>=r[0]-1.2&&x<=r[2]+1.2&&z>=r[1]-1.2&&z<=r[3]+1.2)return a;}return 0;};
-const AREA_HINT=['','','the great bell awaits','the temple kitchen needs your help','kites and archers await among the bamboo','the scripture library opens its doors','the summit shrine welcomes you','Region 2, Summer 夏, opens through the west gate of the Main Courtyard, and the 千手观音 hall stands by the lotus pond','willows trail their branches in the stream','the dragon boats are ready to race','the summer market is full of cool drinks and fruit','fireflies glow in the wood at dusk','the cloud loom pavilion weaves its silk'];
+const AREA_HINT=['','','the great bell awaits','the temple kitchen needs your help','kites and archers await among the bamboo','the scripture library opens its doors','the summit shrine welcomes you','Region 2, Summer 夏, opens through the east gate of the Bamboo Grove, and the 千手观音 hall stands by the lotus pond','willows trail their branches in the stream','the dragon boats are ready to race','the summer market is full of cool drinks and fruit','fireflies glow in the wood at dusk','the cloud loom pavilion weaves its silk'];
 const GATE_AT=[null,null,[0,15.4],[0,44],[16.4,58],[16.4,25],[16.4,6.5]];
 const rankName=n=>{let r=RANKS[0][1];RANKS.forEach(([k,v])=>{if(n>=k)r=v;});return r;};
 const areaOpen=n=>S.total>=AREA_NEED[n||1];
@@ -816,7 +816,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   function wall(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),g=grp((x0+x1)/2,0,(z0+z1)/2);g.rotation.y=-Math.atan2(z1-z0,x1-x0);
     mesh(bx(L,.4,.5,2),M.stone,0,.2,0,g);mesh(bx(L,1.3,.38,3),M.plaster,0,1.05,0,g);mesh(bx(L+.2,.14,.8,1),M.tileDark,0,1.74,0,g);mesh(bx(L+.16,.14,.24,1),M.tileDark,0,1.88,0,g);
     const tg=new THREE.CylinderGeometry(.42,.42,L+.24,3,1);tg.rotateZ(Math.PI/2);const tm=mesh(tg,M.tile,0,1.56,0,g);tm.scale.set(1,.5,1);}
-  wall(-16.4,-18.6,16.4,-18.6);wall(-16.4,-18.6,-16.4,-3.9);wall(-16.4,.9,-16.4,15.4);wall(16.4,-18.6,16.4,4.1);wall(16.4,8.9,16.4,15.4);wall(-16.4,15.4,-2.4,15.4);wall(2.4,15.4,16.4,15.4);
+  wall(-16.4,-18.6,16.4,-18.6);wall(-16.4,-18.6,-16.4,15.4);wall(16.4,-18.6,16.4,4.1);wall(16.4,8.9,16.4,15.4);wall(-16.4,15.4,-2.4,15.4);wall(2.4,15.4,16.4,15.4);
 
   /* main hall */
   const HZ=-12.2,hall=grp(0,0,HZ),bY=1.1;
@@ -863,8 +863,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
     mesh(roofGeo(1.7,1.7,.55,.15,0,4),M.bronze,0,2.3,0,burner);mesh(new THREE.SphereGeometry(.09,10,8),M.gold,0,2.88,0,burner);}
   circ(0,-2.6,1.05);hit('hall',0,1.5,-2.6,2.4,3.2,2.4);
   const hallLab=document.createElement('div');hallLab.className='lab';hallLab.style.background='rgba(184,50,42,.92)';hallLab.textContent='释迦牟尼佛';hallLab.v=V3(0,3.6,-2.6);$('#labels').appendChild(hallLab);
-  const gLab=document.createElement('div');gLab.className='lab';gLab.style.background='rgba(47,106,90,.92)';gLab.textContent='千手观音';gLab.v=V3(-32.8,5.6,-14.6);$('#labels').appendChild(gLab);
-  const HALLST_G={id:'hall_g',name:'千手观音 Guanyin Hall',verb:'Enter the 千手观音 Hall',p:[-32.8,-11.2]};
+  const gLab=document.createElement('div');gLab.className='lab';gLab.style.background='rgba(47,106,90,.92)';gLab.textContent='千手观音';gLab.v=V3(65,5.6,48);$('#labels').appendChild(gLab);
+  const HALLST_G={id:'hall_g',name:'千手观音 Guanyin Hall',verb:'Enter the 千手观音 Hall',p:[65,51.4]};
   const HALLST={id:'hall',name:'释迦牟尼佛 Shakyamuni Hall',verb:'Enter the 释迦牟尼佛 Hall',p:[1.9,-2.6]};
   const smoke=[];for(let i=0;i<12;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx.smoke,transparent:true,depthWrite:false,opacity:0}));sp.userData.life=i/12*3.2;scene.add(sp);smoke.push(sp);}
   /* 石獅 Chinese guardian lions: male with embroidered ball (left), female with cub (right) */
@@ -1064,7 +1064,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
     gateRopes.push({a:areas,r});}
   // walls between the two columns, around the east column and along the south edge, with gate openings
   wall(16.4,15.4,16.4,22.6);wall(16.4,27.4,16.4,55.6);wall(16.4,60.4,16.4,72.6);
-  wall(16.4,-18.6,48.4,-18.6);wall(48.4,-18.6,48.4,72.6);wall(16.4,72.6,48.4,72.6);wall(-16.4,72.6,16.4,72.6);
+  wall(16.4,-18.6,48.4,-18.6);wall(48.4,-18.6,48.4,58.7);wall(48.4,63.5,48.4,72.6);wall(16.4,72.6,48.4,72.6);wall(-16.4,72.6,16.4,72.6);
   wall(16.4,14.2,24.6,14.2);wall(29.4,14.2,48.4,14.2);wall(16.4,44,37.6,44);wall(42.4,44,48.4,44);
   gateG(16.4,6.5,Math.PI/2,'山頂',[1,6]);gateG(16.4,25,Math.PI/2,'藏經閣',[2,5]);gateG(16.4,58,Math.PI/2,'竹林',[3,4]);gateG(27,14.2,0,'藏經閣',[6,5]);gateG(40,44,0,'竹林',[5,4]);
   shiftBuild(32,-28.5,()=>{flat(flatShape(rectPts(-14.5,72.2,14.5,101.2)),M.forest,-.012);pathMesh(-1.3,72.2,1.3,101.2);
@@ -1247,25 +1247,28 @@ skin:std({color:0xe2b48a,roughness:.65}),
       market:M.pave,loom:std({map:tx.gravel,color:0xe8e0d0,roughness:1}),pier:std({map:tx.wood,color:0x9a7048,roughness:.8}),
       white:std({map:tx.plaster,color:0xf6f2ea,roughness:.9}),willow:std({color:0x9ac85a,roughness:.8,side:THREE.DoubleSide}),pinkF:std({color:0xf4a8c0,roughness:.6}),
       glow:std({color:0xf0ffb0,emissive:0xd8ff80,emissiveIntensity:1.6})};
-    // clear the old outskirt trees and bamboo that stood where the Summer arm now is
-    {const IN_=(x,z)=>x<-16.9&&x>-116&&z>-18.9&&z<44.3,m4=new THREE.Matrix4(),pv=new THREE.Vector3(),zero=new THREE.Matrix4().makeScale(0,0,0);
+    // clear any outskirt scenery where the Summer arm stands, and open a lane through the bamboo to its gate
+    {const m4=new THREE.Matrix4(),pv=new THREE.Vector3(),zero=new THREE.Matrix4().makeScale(0,0,0),ZONES=[[48.9,13.9,148,77.2],[39.6,59,48.4,63.2]],IN_=(x,z)=>ZONES.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]);
       for(const c of scene.children.slice()){if(c.isInstancedMesh){c.updateMatrixWorld(true);let ch=false;for(let i=0;i<c.count;i++){c.getMatrixAt(i,m4);pv.setFromMatrixPosition(m4).applyMatrix4(c.matrixWorld);if(IN_(pv.x,pv.z)){c.setMatrixAt(i,zero);ch=true;}}if(ch)c.instanceMatrix.needsUpdate=true;}
         else if((c.isGroup||c.isMesh)&&!c.isLight&&IN_(c.position.x,c.position.z)&&c.geometry?.type!=='ShapeGeometry')scene.remove(c);}
-      for(let i=OBS.length-1;i>=0;i--){const o=OBS[i],x=o.r!=null?o.x:(o.x0+o.x1)/2,z=o.r!=null?o.z:(o.z0+o.z1)/2;if(IN_(x,z))OBS.splice(i,1);}}
-    // Summer is the west arm of the pinwheel: three courtyards wide, two deep, its heart beside the Main Courtyard
-    wall(-115.4,-18.6,-16.4,-18.6);wall(-115.4,44,-16.4,44);wall(-115.4,-18.6,-115.4,44);wall(-16.4,15.4,-16.4,44);
-    wall(-49.4,-18.6,-49.4,25.8);wall(-49.4,30.6,-49.4,44);wall(-82.4,-18.6,-82.4,-5.4);wall(-82.4,-.6,-82.4,44);
-    wall(-115.4,14.2,-101.2,14.2);wall(-96.4,14.2,-68.2,14.2);wall(-63.4,14.2,-35.3,14.2);wall(-30.5,14.2,-16.4,14.2);
-    gateG(-16.4,-1.5,Math.PI/2,'荷花池',[1,7]);gateG(-32.9,14.2,0,'涼茶舖',[7,10]);gateG(-49.4,28.2,Math.PI/2,'龍舟渡',[10,9]);gateG(-65.8,14.2,0,'織雲閣',[9,12]);gateG(-82.4,-3,Math.PI/2,'柳岸',[12,8]);gateG(-98.8,14.2,0,'螢火林',[8,11]);
-    {const g=grp(-15.2,0,-1.5);g.rotation.y=-Math.PI/2;const pq=plaque('夏',.9,.9,false);pq.position.set(0,4.5,0);g.add(pq);}
+      for(let i=OBS.length-1;i>=0;i--){const o=OBS[i];if(o.r!=null){if(IN_(o.x,o.z))OBS.splice(i,1);continue;}const L_=ZONES[1];
+        if(o.x1>L_[0]&&o.x0<L_[2]&&o.z1>L_[1]&&o.z0<L_[3]){OBS.splice(i,1);if(o.z0<L_[1])OBS.push({x0:o.x0,z0:o.z0,x1:o.x1,z1:L_[1]});if(o.z1>L_[3])OBS.push({x0:o.x0,z0:L_[3],x1:o.x1,z1:o.z1});}
+        else if(IN_((o.x0+o.x1)/2,(o.z0+o.z1)/2))OBS.splice(i,1);}}
+    // Summer is the arm to the RIGHT of Spring, beside its lower two rows; its heart (Lotus Pond) meets the Bamboo Grove
+    wall(48.4,14.2,147.4,14.2);wall(48.4,76.8,147.4,76.8);wall(147.4,14.2,147.4,76.8);wall(48.4,72.6,48.4,76.8);
+    wall(81.4,14.2,81.4,30.1);wall(81.4,34.9,81.4,76.8);wall(114.4,14.2,114.4,55.6);wall(114.4,60.4,114.4,76.8);
+    wall(48.4,44,76.4,44);wall(81.4,44,95.5,44);wall(100.3,44,128.6,44);wall(133.4,44,147.4,44);
+    gateG(48.4,61.1,Math.PI/2,'荷花池',[4,7]);gateG(78.8,44,0,'柳岸',[7,8]);gateG(81.4,32.5,Math.PI/2,'織雲閣',[8,12]);gateG(97.9,44,0,'龍舟渡',[12,9]);gateG(114.4,58,Math.PI/2,'涼茶舖',[9,10]);gateG(131,44,0,'螢火林',[10,11]);
+    {const g=grp(47.2,0,61.1);g.rotation.y=Math.PI/2;const pq=plaque('夏',.9,.9,false);pq.position.set(0,4.5,0);g.add(pq);}
     const ground=(x0,z0,x1,z1,m)=>flat(flatShape(rectPts(x0,z0,x1,z1)),m,-.012);
-    ground(-49.2,-18.4,-16.6,14,M2.lush);ground(-49.2,14.4,-16.6,43.8,M2.market);ground(-82.2,14.4,-49.6,43.8,M2.lush);ground(-82.2,-18.4,-49.6,14,M2.loom);ground(-115.2,-18.4,-82.6,14,M2.meadow);ground(-115.2,14.4,-82.6,43.8,M2.wood);
-    pathMesh(-16.4,-1.95,-1.4,-.05);pathMesh(-34.2,-2.8,-16.4,-.2);pathMesh(-34.2,-2.8,-31.6,14.4);
-    {const SL=std({map:tx.stone,color:0x9a948a,roughness:.9});const slab=(x0,z0,x1,z1)=>flat(flatShape(rectPts(x0,z0,x1,z1)),SL,.03);slab(-34.2,14.2,-31.6,29.5);slab(-49.6,26.9,-31.6,29.5);}
-    pathMesh(-67.1,26.9,-49.4,29.5);
+    ground(48.6,44.2,81.2,76.6,M2.lush);ground(48.6,14.4,81.2,43.8,M2.meadow);ground(81.6,14.4,114.2,43.8,M2.loom);ground(81.6,44.2,114.2,76.6,M2.lush);ground(114.6,44.2,147.2,76.6,M2.market);ground(114.6,14.4,147.2,43.8,M2.wood);
+    // one continuous path, gate to gate
+    pathMesh(33.3,59.8,48.4,62.4);pathMesh(48.4,59.8,79.8,62.4);pathMesh(77.8,31.5,79.8,62.4);pathMesh(77.8,31.5,98.9,33.5);pathMesh(96.9,31.5,98.9,59.3);pathMesh(96.9,56.7,114.4,59.3);
+    {const SL=std({map:tx.stone,color:0x9a948a,roughness:.9});const slab=(x0,z0,x1,z1)=>flat(flatShape(rectPts(x0,z0,x1,z1)),SL,.03);slab(114.4,56.7,132.1,59.3);slab(129.9,44,132.1,59.3);}
+    pathMesh(129.9,17,132.1,44);
     // wooden bridge over the lotus pond to the door of the 千手观音 hall
-    {const g=grp(-32.8,0,-7.3);mesh(bx(1.5,.14,9.6,1),M.woodMid,0,.12,0,g);for(let i=0;i<13;i++)mesh(bx(1.56,.04,.12,1),M.woodDark,0,.2,-4.6+i*.77,g,false);
-      [-.74,.74].forEach(x_=>{for(let i=0;i<7;i++)mesh(cyl(.04,.04,.7,6),M.verm,x_,.5,-4.4+i*1.47,g);mesh(bx(.07,.07,9.4,1),M.verm,x_,.84,0,g,false);});BRG.push([-33.5,-12.4,-32.1,-2.2]);}pathMesh(-67.1,-4.3,-64.5,29.5);pathMesh(-100.1,-4.3,-64.5,-1.7);pathMesh(-100.1,-4.3,-97.5,41.5);
+    {const g=grp(65,0,55.3);mesh(bx(1.5,.14,9.6,1),M.woodMid,0,.12,0,g);for(let i=0;i<13;i++)mesh(bx(1.56,.04,.12,1),M.woodDark,0,.2,-4.6+i*.77,g,false);
+      [-.74,.74].forEach(x_=>{for(let i=0;i<7;i++)mesh(cyl(.04,.04,.7,6),M.verm,x_,.5,-4.4+i*1.47,g);mesh(bx(.07,.07,9.4,1),M.verm,x_,.84,0,g,false);});BRG.push([64.3,50.2,65.7,60.4]);}
     // ----- helpers -----
     const P2_=(cx,cz,rx,rz)=>{const pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2,r=1+.06*Math.sin(3*a+cx);pts.push([cx+rx*r*Math.cos(a),cz+rz*r*Math.sin(a)]);}
       flat(flatShape(pts),M.pondBed,.004);flat(flatShape(pts),M.water,.03);P2.push([cx,cz,rx,rz]);
@@ -1284,7 +1287,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
     function flowers(x0,z0,x1,z1,n,pal){const im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.09,0),M.leaf,n),o=new THREE.Object3D(),col=new THREE.Color();
       for(let i=0;i<n;i++){o.position.set(x0+R()*(x1-x0),.12+R()*.12,z0+R()*(z1-z0));o.updateMatrix();im.setMatrixAt(i,o.matrix);col.setHex(pal[i%pal.length]);im.setColorAt(i,col);}scene.add(im);}
     const lab=(id,x,y,z)=>{};
-    {const p0=P2.length;shiftBuild(-97.8,0,()=>{
+    {const p0=P2.length;shiftBuild(0,62.6,()=>{
     // ===== 7 · 荷花池 Lotus Pond (65,-1.5) =====
     P2_(65,-5.8,4.6,2.3);
     [[54,-14],[76,-14],[54,9],[76,9],[60,10.5]].forEach(([x,z])=>willowT(x,z,1));
@@ -1301,8 +1304,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
       mesh(bx(6.8,3,3.6,2),M2.white,0,2,-.4,H_);mesh(bx(1.5,2.2,.1,1),std({color:0x3a1e12,roughness:.6}),0,1.6,1.42,H_);mesh(roofGeo(9,5.6,1.5,.38,2.6,5),M2.jade,0,3.6,0,H_);mesh(new THREE.SphereGeometry(.22,12,10),M.gold,0,5.2,0,H_);
       const pq=plaque('千手觀音',2.2,.6,false);pq.position.set(0,3.35,1.95);H_.add(pq);[-2.3,2.3].forEach(x_=>{const l=mesh(new THREE.SphereGeometry(.26,12,10),M.redLantern,x_,2.6,2.05,H_,false);l.scale.y=1.25;});
       box(61.3,-17,68.7,-12.4);hit('hall_g',65,2,-14.6,7.4,4.6,4.8);}
-    });for(let i=p0;i<P2.length;i++){P2[i][0]+=-97.8;P2[i][1]+=0;}}
-    {const p0=P2.length;shiftBuild(-163.8,-32.8,()=>{
+    });for(let i=p0;i<P2.length;i++){P2[i][0]+=0;P2[i][1]+=62.6;}}
+    {const p0=P2.length;shiftBuild(0,0,()=>{
     // ===== 8 · 柳岸 Willow Bank (65,30) =====
     {const pts=[];for(let i=0;i<=24;i++){const z=16.7+i*(26.4/24);pts.push([51.2+Math.sin(i*.5)*.6,z]);}const sh=[...pts,...pts.slice().reverse().map(([x,z])=>[x+4.2,z])];flat(flatShape(sh),M.pondBed,.004);flat(flatShape(sh),M.water,.03);box(50.6,16.7,55.8,43.1);}
     for(let z=18;z<=42;z+=4.6)willowT(57.6,z,.9);[[77,19],[77,41]].forEach(([x,z])=>willowT(x,z,1.05));flowers(70,17,80,43,160,[0xf2c84a,0xffffff,0xb8d0f0]);tufts([[56,17,80,43]],300);
@@ -1314,8 +1317,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
     {const g=grp(73.5,0,36.5);mesh(cyl(.08,.1,3.6,8),M.woodDark,0,1.8,0,g);const k=grp(.9,4.2,-.4,g);k.rotation.set(.2,.5,.3);const ks=new THREE.Shape();ks.moveTo(0,.6);ks.lineTo(.42,0);ks.lineTo(0,-.7);ks.lineTo(-.42,0);ks.closePath();
       mesh(new THREE.ShapeGeometry(ks),std({color:0x2f8a9a,roughness:.6,side:THREE.DoubleSide}),0,0,0,k,false);circ(73.5,36.5,.5);hit('runner',73.5,2,36.5,2,4,2);}
     pav(69,30,2.6,2.6,0);box(67.4,28.4,70.6,31.6);
-    });for(let i=p0;i<P2.length;i++){P2[i][0]+=-163.8;P2[i][1]+=-32.8;}}
-    {const p0=P2.length;shiftBuild(-130.8,-29.8,()=>{
+    });for(let i=p0;i<P2.length;i++){P2[i][0]+=0;P2[i][1]+=0;}}
+    {const p0=P2.length;shiftBuild(33,0,()=>{
     // ===== 9 · 龍舟渡 Dragon Boat Pier (65,58) =====
     {const sh=rectPts(50.8,46,57,71);flat(flatShape(sh),M.pondBed,.004);flat(flatShape(sh),M.water,.03);box(50.6,45.6,57,71.6);mesh(bx(1.6,.25,6,1),M2.pier,57.6,.12,51,scene);
       const b=grp(54.2,0,51);mesh(bx(.9,.35,6.4,1),std({color:0xb8322a,roughness:.5}),0,.25,0,b);mesh(bx(.95,.08,6.5,1),M.gold,0,.45,0,b);const hd=mesh(new THREE.ConeGeometry(.35,1,8),M.gold,0,.9,3.4,b);hd.rotation.x=.9;
@@ -1326,8 +1329,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
     {const g=grp(73.5,0,66);mesh(bx(1.2,.7,3.4,1),M.woodDark,0,.35,0,g);mesh(bx(.9,.12,3.2,1),std({color:0x6a3a1e,roughness:.35}),0,.76,0,g);for(let i=0;i<8;i++)mesh(bx(.012,.012,3,1),std({color:0xf4ead8}),-.35+i*.1,.84,0,g,false);mesh(cyl(.32,.32,.42,12),std({color:0x8a2a1c,roughness:.6}),-1.1,.21,1.4,g);box(72.9,64.3,74.1,67.7);hit('guzheng',73.5,1,66,1.6,2,3.6);}
     {const g=grp(60.5,0,66);[-1.4,1.4].forEach(a=>mesh(cyl(.07,.08,2.8,8),M.woodDark,a,1.4,0,g));mesh(bx(3.2,.14,.14,1),M.woodDark,0,2.8,0,g);[-.8,0,.8].forEach(a=>{const l=mesh(new THREE.SphereGeometry(.3,14,10),M.redLantern,a,2.2,0,g,false);l.scale.y=1.2;mesh(bx(.18,.4,.01,1),M.paper,a,1.62,.02,g,false);});circ(59.1,66,.3);circ(61.9,66,.3);hit('riddles',60.5,1.6,66,3.2,3,1);}
     pav(69,58,3,2.4,0);box(67.2,56.6,70.8,59.4);tufts([[58,45,80,71]],260);flowers(76,46,80,71,140,[0xf4a8c0,0xffffff]);
-    });for(let i=p0;i<P2.length;i++){P2[i][0]+=-130.8;P2[i][1]+=-29.8;}}
-    {const p0=P2.length;shiftBuild(-130.9,-29.8,()=>{
+    });for(let i=p0;i<P2.length;i++){P2[i][0]+=33;P2[i][1]+=0;}}
+    {const p0=P2.length;shiftBuild(32.9,0,()=>{
     // ===== 10 · 涼茶舖 Summer Market (98,58) =====
     const stall=(x,z,col,ry)=>{const g=grp(x,0,z);g.rotation.y=ry||0;mesh(bx(2.4,.9,1.2,1),M.woodMid,0,.45,0,g);[[-1.1,-.5],[1.1,-.5],[-1.1,.5],[1.1,.5]].forEach(([a,b])=>mesh(cyl(.05,.05,2.4,6),M.woodDark,a,1.2,b,g));
       for(let i=0;i<6;i++)mesh(bx(.42,.04,1.6,1),std({color:i%2?col:0xf4ead4,roughness:.8,side:THREE.DoubleSide}),-1.05+i*.42,2.45,.1,g,false).rotation.x=.25;return g;};
@@ -1337,8 +1340,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
     {const g=stall(106.5,66,0xb8322a);for(let i=0;i<4;i++)mesh(new THREE.SphereGeometry(.12,10,8),std({color:0xf39a2b}),-.4+i*.25,1.04,0,g);mesh(cyl(.25,.3,.2,10),M.bronze,.6,1,0,g);box(105.2,65.3,107.8,66.7);hit('sorter',106.5,1,66,2.8,2.4,1.8);}
     for(let i=0;i<14;i++){const lg=grp(86+i*1.9,3.4,58);mesh(new THREE.SphereGeometry(.2,10,8),M.redLantern,0,0,0,lg,false).scale.y=1.2;}
     [[86,47],[110,47],[86,70],[110,70]].forEach(([x,z])=>willowT(x,z,.9));
-    });for(let i=p0;i<P2.length;i++){P2[i][0]+=-130.9;P2[i][1]+=-29.8;}}
-    {const p0=P2.length;shiftBuild(-196.9,0,()=>{
+    });for(let i=p0;i<P2.length;i++){P2[i][0]+=32.9;P2[i][1]+=0;}}
+    {const p0=P2.length;shiftBuild(32.9,0,()=>{
     // ===== 11 · 螢火林 Firefly Wood (98,30) =====
     for(let i=0;i<18;i++){const side=i%2?1:-1;pine(98+side*(10+R()*3),17.5+R()*25,.75+R()*.35);}
     {const n=160,im=new THREE.InstancedMesh(new THREE.SphereGeometry(.05,6,4),M2.glow,n),o=new THREE.Object3D();for(let i=0;i<n;i++){o.position.set(85+R()*27,.4+R()*2.6,17+R()*26);o.updateMatrix();im.setMatrixAt(i,o.matrix);}scene.add(im);}
@@ -1348,8 +1351,8 @@ skin:std({color:0xe2b48a,roughness:.65}),
     {const g=grp(105.5,0,22);[[-.6,0],[.6,0],[0,.8]].forEach(([a,b])=>{mesh(cyl(.42,.36,.95,14),M.woodMid,a,.475,b,g);mesh(cyl(.4,.4,.04,14),M.water,a,.94,b,g,false);[0.2,.75].forEach(y=>mesh(new THREE.TorusGeometry(.4,.025,6,20),M.black,a,y,b,g).rotation.x=Math.PI/2);});circ(105.5,22.3,1.3);hit('stormcatch',105.5,.8,22.3,2.6,1.8,2.6);}
     {const g=grp(90.5,0,38);mesh(new THREE.CylinderGeometry(.7,.8,.45,10),M.moss,0,.22,0,g);mesh(new THREE.CylinderGeometry(.35,.35,.08,16),std({color:0x7a5a9a,roughness:1}),0,.5,0,g);circ(90.5,38,.9);hit('hidden',90.5,.6,38,2,1.4,2);}
     {pine(106.6,38,1);const g=grp(104.7,0,38.5);mesh(cyl(.35,.3,.4,12),std({color:0xc8a070,roughness:1}),0,.2,0,g);for(let i=0;i<8;i++)mesh(new THREE.SphereGeometry(.07,8,6),std({color:0xa8723a}),(i%4-1.5)*.12,.42,(i>3?.08:-.08),g);hit('pachinko',105.5,1.2,38,2.4,2.6,2.4);}
-    });for(let i=p0;i<P2.length;i++){P2[i][0]+=-196.9;P2[i][1]+=0;}}
-    {const p0=P2.length;shiftBuild(-163.9,0,()=>{
+    });for(let i=p0;i<P2.length;i++){P2[i][0]+=32.9;P2[i][1]+=0;}}
+    {const p0=P2.length;shiftBuild(-0.1,32.8,()=>{
     // ===== 12 · 織雲閣 Cloud Loom Pavilion (98,-1.5) =====
     {const L=grp(98,0,-12.5);mesh(bx(11,.6,4.4,2),M.stone,0,.3,0,L);[[-4.8,-1.8],[4.8,-1.8],[-4.8,1.8],[4.8,1.8],[-1.6,1.8],[1.6,1.8]].forEach(([x,z])=>mesh(cyl(.18,.2,3.8,12),M.verm,x,2.5,z,L));
       mesh(bx(10.4,3.4,3.8,2),M2.white,0,2.3,-.2,L);mesh(roofGeo(12.6,6,1.4,.35,0,4),M2.jade,0,4.4,0,L);const pq=plaque('織雲閣',2.2,.7,false);pq.position.set(0,3.9,1.75);L.add(pq);box(92.2,-15,103.8,-10);}
@@ -1360,10 +1363,10 @@ skin:std({color:0xe2b48a,roughness:.65}),
     {const g=grp(90.5,0,6);mesh(bx(1.8,.1,.8,1),M.woodDark,0,1,0,g);[[-.8,-.35],[.8,-.35],[-.8,.35],[.8,.35]].forEach(([a,b])=>mesh(bx(.08,1,.08,1),M.woodDark,a,.5,b,g));[0xb8322a,0x2f5a9a,0xe0b04a,0x3f8a5a,0x8a3a8a].forEach((c,i)=>mesh(cyl(.12,.12,.3,12),std({color:c,roughness:.4}),-.6+i*.3,1.2,0,g));circ(90.5,6,1);hit('match3',90.5,.8,6,2,1.8,1.4);}
     {const g=grp(105.5,0,6);[[0xc8281c,-1.1],[0xf2c020,0],[0x2a50a0,1.1]].forEach(([c,z])=>{mesh(cyl(.5,.45,.7,20),M.woodMid,0,.35,z,g);mesh(cyl(.47,.47,.02,20),std({color:c,roughness:.1}),0,.7,z,g,false);});circ(105.5,6,1.6);hit('dyevat',105.5,.6,6,1.4,1.4,3.6);}
     tufts([[84,-14,112,11]],200);
-      });for(let i=p0;i<P2.length;i++){P2[i][0]+=-163.9;P2[i][1]+=0;}}
+      });for(let i=p0;i<P2.length;i++){P2[i][0]+=-0.1;P2[i][1]+=32.8;}}
 }
   const LAB=ST.map(s=>{const e=document.createElement('div');e.className='lab';$('#labels').appendChild(e);return{s,e,v:new THREE.Vector3(...s.lab)};});
-  const gateLabs=[[2,V3(0,4.7,15.4)],[3,V3(0,5,44)],[4,V3(16.4,5,58)],[5,V3(16.4,5,25)],[6,V3(16.4,5,6.5)],[7,V3(-16.4,5,-1.5)],[10,V3(-32.9,5,14.2)],[9,V3(-49.4,5,28.2)],[12,V3(-65.8,5,14.2)],[8,V3(-82.4,5,-3)],[11,V3(-98.8,5,14.2)]].map(([a,v])=>{const e=document.createElement('div');e.className='lab lock';e.textContent=`${AREA_NAME[a]} · opens at ${rankName(AREA_NEED[a])} rank`;$('#labels').appendChild(e);return{a,v,e};});
+  const gateLabs=[[2,V3(0,4.7,15.4)],[3,V3(0,5,44)],[4,V3(16.4,5,58)],[5,V3(16.4,5,25)],[6,V3(16.4,5,6.5)],[7,V3(48.4,5,61.1)],[8,V3(78.8,5,44)],[12,V3(81.4,5,32.5)],[9,V3(97.9,5,44)],[10,V3(114.4,5,58)],[11,V3(131,5,44)]].map(([a,v])=>{const e=document.createElement('div');e.className='lab lock';e.textContent=`${AREA_NAME[a]} · opens at ${rankName(AREA_NEED[a])} rank`;$('#labels').appendChild(e);return{a,v,e};});
 
   const dogLab=document.createElement('div');dogLab.className='lab';dogLab.style.background='rgba(255,255,255,.92)';dogLab.style.color='#2a2420';dogLab.textContent='蛋蛋';dogLab.v=V3(0,0,0);dogLab.hidden=true;$('#labels').appendChild(dogLab);
   /* petals */
@@ -1378,25 +1381,25 @@ skin:std({color:0xe2b48a,roughness:.65}),
   $('#zin').onclick=()=>setZoom(zoom*1.25);$('#zout').onclick=()=>setZoom(zoom/1.25);
 
   /* pull-out temple map: an overhead render of the real temple, tap an open courtyard to walk there */
-  {const MB=[-117,-20,50,74],MW=1336,MH=752,mp=$('#mapPanel'),mc=$('#mapCv'),mx=mc.getContext('2d');let mimg=null,mraf=0,mopen=false;
-    const toM=(x,z)=>[(MB[2]-x)/(MB[2]-MB[0]),(MB[3]-z)/(MB[3]-MB[1])];
+  {const MB=[-18,-20,149,79],MW=1336,MH=792,mp=$('#mapPanel'),mc=$('#mapCv'),mx=mc.getContext('2d');let mimg=null,mraf=0,mopen=false;
+    const toM=(x,z)=>[(x-MB[0])/(MB[2]-MB[0]),(z-MB[1])/(MB[3]-MB[1])];
     function shotMap(){const rt=new THREE.WebGLRenderTarget(MW,MH);rt.texture.encoding=THREE.sRGBEncoding;const oc=new THREE.OrthographicCamera(MB[0],MB[2],-MB[1],-MB[3],1,400);oc.position.set(0,150,0);oc.up.set(0,0,-1);oc.lookAt(0,0,0);
       const fog=scene.fog,pv=player.visible,dv=dog.visible;scene.fog=null;player.visible=false;dog.visible=false;renderer.setRenderTarget(rt);renderer.render(scene,oc);const buf=new Uint8Array(MW*MH*4);renderer.readRenderTargetPixels(rt,0,0,MW,MH,buf);renderer.setRenderTarget(null);scene.fog=fog;player.visible=pv;dog.visible=dv;rt.dispose();
-      const c=document.createElement('canvas');c.width=MW;c.height=MH;const g=c.getContext('2d'),im=g.createImageData(MW,MH);for(let y=0;y<MH;y++)for(let x_=0;x_<MW;x_++){const si=(y*MW+(MW-1-x_))*4,di=(y*MW+x_)*4;im.data[di]=buf[si];im.data[di+1]=buf[si+1];im.data[di+2]=buf[si+2];im.data[di+3]=255;}g.putImageData(im,0,0);
+      const c=document.createElement('canvas');c.width=MW;c.height=MH;const g=c.getContext('2d'),im=g.createImageData(MW,MH);for(let y=0;y<MH;y++){const sr=(MH-1-y)*MW*4;im.data.set(buf.subarray(sr,sr+MW*4),y*MW*4);}g.putImageData(im,0,0);
       g.globalCompositeOperation='multiply';g.fillStyle='#f2e2c0';g.fillRect(0,0,MW,MH);g.globalCompositeOperation='source-over';const vg=g.createRadialGradient(MW/2,MH/2,MH*.3,MW/2,MH/2,MW*.7);vg.addColorStop(0,'rgba(80,50,20,0)');vg.addColorStop(1,'rgba(80,50,20,.45)');g.fillStyle=vg;g.fillRect(0,0,MW,MH);return c;}
     const pill=(t,X,Y,fs,bg,fg)=>{mx.font=`700 ${fs}px system-ui`;const w=mx.measureText(t).width+fs;mx.fillStyle=bg;mx.beginPath();mx.roundRect?mx.roundRect(X-w/2,Y-fs*.85,w,fs*1.7,fs*.85):mx.rect(X-w/2,Y-fs*.85,w,fs*1.7);mx.fill();mx.fillStyle=fg;mx.textAlign='center';mx.textBaseline='middle';mx.fillText(t,X,Y+1);};
     function drawMap(t){const W=mc.width,H=mc.height,fs=Math.max(10,W/52);mx.drawImage(mimg,0,0,W,H);
       for(let a=1;a<REG.length;a++){const r=REG[a],[u0,v0]=toM(r[0],r[1]),[u1,v1]=toM(r[2],r[3]),X0=u0*W,Y0=v0*H,X1=u1*W,Y1=v1*H,cx=(X0+X1)/2,cy=(Y0+Y1)/2;
         if(!areaOpen(a)){mx.fillStyle='rgba(30,20,14,.66)';mx.fillRect(X0,Y0,X1-X0,Y1-Y0);pill('🔒 '+AREA_NAME[a],cx,cy-fs,fs*.9,'rgba(250,240,220,.9)','#5a4030');mx.font=`600 ${fs*.8}px system-ui`;mx.fillStyle='#f4e8d0';mx.textAlign='center';mx.fillText(`${rankName(AREA_NEED[a])} rank · ${AREA_NEED[a]}`,cx,cy+fs*.9);}
         else pill(AREA_NAME[a],cx,cy,fs,'rgba(184,50,42,.9)','#fff');}
-      [[-16.4,48.4,-18.6,72.6,'春 Region 1 · Spring','rgba(70,150,230,.95)'],[-115.4,-16.4,-18.6,44,'夏 Region 2 · Summer','rgba(240,190,60,.95)']].forEach(([x0,x1,z0,z1,tx,cl])=>{const [u0,v0]=toM(x0,z0),[u1,v1]=toM(x1,z1),L=Math.min(u0,u1)*W,T=Math.min(v0,v1)*H,Wd=Math.abs(u1-u0)*W,Hd=Math.abs(v1-v0)*H;mx.strokeStyle=cl;mx.lineWidth=Math.max(3,W/300);mx.strokeRect(L,T,Wd,Hd);pill(tx,L+Wd/2,T+fs*1.1,fs*.85,'rgba(58,36,20,.88)','#f2d27a');});
-      [[1.9,-6,'♥ 释迦牟尼佛','rgba(70,150,230,.95)',true],[-32.8,-14.6,'♥ 千手观音','rgba(240,190,60,.95)',areaOpen(7)]].forEach(([hx,hz,t,cl,op])=>{const [u,v]=toM(hx,hz);pill(op?t:'♥ ?',u*W,v*H,fs*.85,cl,'#2a1a10');});
+      [[-16.4,48.4,-18.6,72.6,'春 Region 1 · Spring','rgba(70,150,230,.95)'],[48.4,147.4,14.2,76.8,'夏 Region 2 · Summer','rgba(240,190,60,.95)']].forEach(([x0,x1,z0,z1,tx,cl])=>{const [u0,v0]=toM(x0,z0),[u1,v1]=toM(x1,z1),L=Math.min(u0,u1)*W,T=Math.min(v0,v1)*H,Wd=Math.abs(u1-u0)*W,Hd=Math.abs(v1-v0)*H;mx.strokeStyle=cl;mx.lineWidth=Math.max(3,W/300);mx.strokeRect(L,T,Wd,Hd);pill(tx,L+Wd/2,T+fs*1.1,fs*.85,'rgba(58,36,20,.88)','#f2d27a');});
+      [[1.9,-6,'♥ 释迦牟尼佛','rgba(70,150,230,.95)',true],[65,48,'♥ 千手观音','rgba(240,190,60,.95)',areaOpen(7)]].forEach(([hx,hz,t,cl,op])=>{const [u,v]=toM(hx,hz);pill(op?t:'♥ ?',u*W,v*H,fs*.85,cl,'#2a1a10');});
       const [u,v]=toM(P.x,P.z),X=u*W,Y=v*H,pl_=1+.35*Math.sin(t/200);mx.fillStyle='rgba(184,50,42,.25)';mx.beginPath();mx.arc(X,Y,fs*1.3*pl_,0,7);mx.fill();mx.fillStyle='#b8322a';mx.strokeStyle='#fff';mx.lineWidth=3;mx.beginPath();mx.arc(X,Y,fs*.55,0,7);mx.fill();mx.stroke();pill('You',X,Y-fs*1.6,fs*.8,'#fff','#b8322a');}
     function loop(t){if(!mopen)return;drawMap(t);mraf=requestAnimationFrame(loop);}
     let mT=0,mTot=-1;function openMap(){if(IN||PL)return;if(!mimg||Date.now()-mT>120e3||mTot!==S.total){try{mimg=shotMap();mT=Date.now();mTot=S.total;}catch(e){console.error(e);return;}}const w=mp.clientWidth-20||320,dp=Math.min(2,window.devicePixelRatio||1);mc.width=Math.round(w*dp);mc.height=Math.round(w*dp*MH/MW);mopen=true;mp.classList.add('open');mp.setAttribute('aria-hidden','false');cancelAnimationFrame(mraf);mraf=requestAnimationFrame(loop);sfx('pluck',440);}
     function closeMap(){mopen=false;mp.classList.remove('open');mp.setAttribute('aria-hidden','true');cancelAnimationFrame(mraf);}
     $('#mapBtn').onclick=()=>mopen?closeMap():openMap();$('#mapClose').onclick=closeMap;
-    mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height,x=MB[2]-u*(MB[2]-MB[0]),z=MB[3]-v*(MB[3]-MB[1]),a=areaAt(x,z);if(!a)return;
+    mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height,x=MB[0]+u*(MB[2]-MB[0]),z=MB[1]+v*(MB[3]-MB[1]),a=areaAt(x,z);if(!a)return;
       if(!areaOpen(a)){lockMsg(a);sfx('bad');return;}const b=AREAS_B.find(q=>q[0]===a),tx=(b[1]+b[3])/2,tz=(b[2]+b[4])/2;closeMap();goTo(tx,tz,null);toast(`Walking to the ${AREA_NAME[a]}`,1800,true);});}
   cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*(e.deltaY<0?1.1:1/1.1));},{passive:false});
 
@@ -1405,7 +1408,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   function walkable(x,z){for(let a=1;a<REG.length;a++){const r=REG[a];if(x>r[0]&&x<r[2]&&z>r[1]&&z<r[3])return areaOpen(a);}
     for(const c of CORR){if(x>c[1]&&x<c[3]&&z>c[2]&&z<c[4])return c[0].every(areaOpen);}return false;}
   function blocked(x,z){if(!walkable(x,z)||inPond(x,z))return true;for(const c of DFP)if((x-c[0])**2+(z-c[1])**2<(c[2]+.35)**2)return true;for(const o of OBS){if(o.r!=null){if((x-o.x)**2+(z-o.z)**2<(o.r+.35)**2)return true;}else if(x>o.x0-.35&&x<o.x1+.35&&z>o.z0-.35&&z<o.z1+.35)return true;}return false;}
-  const GX0=-116,GZ0=-18.5,CS=.5,GW=330,GH=182,GN=GW*GH,grid=new Uint8Array(GN);
+  const GX0=-16,GZ0=-18.5,CS=.5,GW=330,GH=192,GN=GW*GH,grid=new Uint8Array(GN);
   function buildGrid(){for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)grid[j*GW+i]=blocked(GX0+(i+.5)*CS,GZ0+(j+.5)*CS)?1:0;}
   const cellOf=(x,z)=>clamp(Math.floor((z-GZ0)/CS),0,GH-1)*GW+clamp(Math.floor((x-GX0)/CS),0,GW-1);
   const cX=c=>GX0+(c%GW+.5)*CS,cZ=c=>GZ0+((c/GW|0)+.5)*CS;
@@ -1440,7 +1443,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   addEventListener('keyup',e=>keys.delete(e.key));addEventListener('blur',()=>keys.clear());
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(V3(0,1,0),0),hitP=V3(0,0,0);
   function aimAt(cx,cy,isTap){const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
-    if(isTap){const h=ray.intersectObjects(HIT).find(q=>!q.object.userData.pet||dog.visible);if(h){if(h.object.userData.pet){callDog();return;}if(h.object.userData.station==='hall'){goTo(1.9,-2.6,'hall');hideHint();return;}if(h.object.userData.station==='hall_g'){if(!areaOpen(7)){lockMsg(7);return;}goTo(-32.8,-11.2,'hall_g');hideHint();return;}walkTo(ST.find(s=>s.id===h.object.userData.station));return;}}
+    if(isTap){const h=ray.intersectObjects(HIT).find(q=>!q.object.userData.pet||dog.visible);if(h){if(h.object.userData.pet){callDog();return;}if(h.object.userData.station==='hall'){goTo(1.9,-2.6,'hall');hideHint();return;}if(h.object.userData.station==='hall_g'){if(!areaOpen(7)){lockMsg(7);return;}goTo(65,51.4,'hall_g');hideHint();return;}walkTo(ST.find(s=>s.id===h.object.userData.station));return;}}
     if(!ray.ray.intersectPlane(plane,hitP))return;let x=hitP.x,z=hitP.z;
     {const ar=areaAt(x,z);if(ar&&!areaOpen(ar)){if(isTap)lockMsg(ar);return;}}
     goTo(x,z,null);}
@@ -1478,7 +1481,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
     const tr=Math.PI/2-P.face;let dr=tr-P.ry;dr=Math.atan2(Math.sin(dr),Math.cos(dr));P.ry+=dr*Math.min(1,dt*12);
     player.position.set(P.x,0,P.z);player.rotation.y=P.ry;body.position.y=P.walk?Math.abs(Math.sin(P.walk))*.05:0;body.rotation.x=P.run?.12:0;
     arms[0].rotation.x=P.walk?Math.sin(P.walk)*.5:0;arms[1].rotation.x=P.walk?-Math.sin(P.walk)*.5:0;
-    const n=Math.hypot(1.9-P.x,-2.6-P.z)<1.3?HALLST:areaOpen(7)&&Math.hypot(-32.8-P.x,-11.2-P.z)<1.3?HALLST_G:(tasks().find(s=>Math.hypot(s.p[0]-P.x,s.p[1]-P.z)<1.5)||null);
+    const n=Math.hypot(1.9-P.x,-2.6-P.z)<1.3?HALLST:areaOpen(7)&&Math.hypot(65-P.x,51.4-P.z)<1.3?HALLST_G:(tasks().find(s=>Math.hypot(s.p[0]-P.x,s.p[1]-P.z)<1.5)||null);
     if(n!==near){near=n;prompt.hidden=!n;if(n)enterBtn.textContent=n.verb+(S.done.includes(n.id)?' again':'');}
   }
 
@@ -1523,7 +1526,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   /* 蛋蛋's behaviour */
   const D={x:0,z:0,path:[],state:'idle',t:2,face:0,ry:0,walk:0,speed:3,repath:0,anim:0,on:false};
   const petbar=$('#petbar'),petMsg=$('#petMsg'),petRow=$('#petRow');let petShown=false;
-  const AREAS_B=[[1,-15,-17.5,15,14.5],[2,-13,16.8,13,43],[3,-13,45.5,13,71],[4,24,46,40,70],[5,24,18,40,42],[6,24,-13,40,10],[7,-36,-3,-30,0],[10,-40,20,-25,36],[9,-70,18,-62,26],[12,-70,-6,-62,6],[8,-100,-8,-96,8],[11,-101,18,-97,38]];
+  const AREAS_B=[[1,-15,-17.5,15,14.5],[2,-13,16.8,13,43],[3,-13,45.5,13,71],[4,24,46,40,70],[5,24,18,40,42],[6,24,-13,40,10],[7,56,60,62,62],[8,60,22,70,26],[12,86,31,94,34],[9,92,48,96,54],[10,120,52,140,64],[11,129,20,133,40]];
   const pDist=()=>Math.hypot(P.x-D.x,P.z-D.z);
   function dogPath(tx,tz){const pth=findPath(tx,tz,D.x,D.z);if(pth&&pth.length){D.path=pth;return true;}return false;}
   function dogWander(){for(let k=0;k<25;k++){let x,z;if(Math.random()<.55){const a=Math.random()*6.28,r=3+Math.random()*11;x=P.x+Math.cos(a)*r;z=P.z+Math.sin(a)*r;}
@@ -1892,7 +1895,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   function arrive(id){if(id==='hall'){S.hall='s';enterHall();}else if(id==='hall_g'){S.hall='g';enterHall();}else openGame(id);}
   function enterHall(){if(IN)return;fade.classList.add('on');setTimeout(()=>{const bring=D.on&&dog.visible&&S.dogFollow!==false;IN=true;exitCloseNow();hidePet();scene.remove(player);hs.add(player);Object.assign(HP,{x:0,z:-.6,tx:0,tz:-.6,after:null,bowT:null,face:-Math.PI/2,ry:Math.PI});body.rotation.x=0;
       if(bring){DIN=true;resetPose();scene.remove(dog);hs.add(dog);dog.visible=true;Object.assign(HD,{x:-.9,z:.5,face:-Math.PI/2,ry:Math.PI,walk:0});}else dog.visible=false;stage.classList.add('inhall');$('#hallbar').hidden=false;updMerit();drawOffers();drawTower();endPoe();HP.prayT=null;prompt.hidden=true;near=null;keys.clear();sfx('bell',174.6);if(CURH!==curHall()){CURH=curHall();applyHallX();drawOffers();}toast(`${HALLDEF[CURH].zh} ${HALLDEF[CURH].en}. Tap the 供品 counter to buy offerings, or 殿 Halls to visit another hall.`,3400,true);setTimeout(()=>fade.classList.remove('on'),80);},250);}
-  function exitHall(){if(!IN)return;fade.classList.add('on');setTimeout(()=>{IN=false;endPoe();HP.prayT=null;body.position.y=0;arms.forEach(a=>a.rotation.set(0,0,0));hs.remove(player);scene.add(player);if(CURH==='g'){P.x=-32.8;P.z=-10.6;}else{P.x=1.9;P.z=-1.5;}P.path=[];P.pend=null;player.position.set(P.x,0,P.z);body.rotation.x=0;
+  function exitHall(){if(!IN)return;fade.classList.add('on');setTimeout(()=>{IN=false;endPoe();HP.prayT=null;body.position.y=0;arms.forEach(a=>a.rotation.set(0,0,0));hs.remove(player);scene.add(player);if(CURH==='g'){P.x=65;P.z=52;}else{P.x=1.9;P.z=-1.5;}P.path=[];P.pend=null;player.position.set(P.x,0,P.z);body.rotation.x=0;
       if(DIN){DIN=false;hs.remove(dog);scene.add(dog);D.x=P.x+.9;D.z=P.z+.7;D.path=[];D.state='heel';D.t=4;resetPose();}
       stage.classList.remove('inhall');$('#hallbar').hidden=true;hallcard.hidden=true;refresh();setTimeout(()=>fade.classList.remove('on'),80);},250);}
   $('#hallBuy').onclick=()=>{hallcard.hidden=true;hallGo(2.9,-3.4,()=>openOffer(),0);};
