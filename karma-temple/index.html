@@ -771,7 +771,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
 
   /* obstacles and tap targets */
   const OBS=[];const box=(x0,z0,x1,z1,deco)=>OBS.push({x0,z0,x1,z1,deco});const circ=(x,z,r,deco)=>OBS.push({x,z,r,deco});
-  const P2=[];const inPond=(x,z)=>((x-PX)/(RX*1.12+.25))**2+((z-PZ)/(RZ*1.12+.25))**2<1||inLake(x,z)||P2.some(e=>((x-e[0])/(e[2]+.3))**2+((z-e[1])/(e[3]+.3))**2<1);
+  const P2=[],BRG=[];const inPond=(x,z)=>((x-PX)/(RX*1.12+.25))**2+((z-PZ)/(RZ*1.12+.25))**2<1||inLake(x,z)||(!BRG.some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3])&&P2.some(e=>((x-e[0])/(e[2]+.3))**2+((z-e[1])/(e[3]+.3))**2<1));
   const HIT=[];function hit(id,x,y,z,w,h,d){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial());m.position.set(x,y,z);m.visible=false;m.userData.station=id;scene.add(m);HIT.push(m);}
 
   /* stone lantern (toro) */
@@ -1260,7 +1260,12 @@ skin:std({color:0xe2b48a,roughness:.65}),
     {const g=grp(-15.2,0,-1.5);g.rotation.y=-Math.PI/2;const pq=plaque('夏',.9,.9,false);pq.position.set(0,4.5,0);g.add(pq);}
     const ground=(x0,z0,x1,z1,m)=>flat(flatShape(rectPts(x0,z0,x1,z1)),m,-.012);
     ground(-49.2,-18.4,-16.6,14,M2.lush);ground(-49.2,14.4,-16.6,43.8,M2.market);ground(-82.2,14.4,-49.6,43.8,M2.lush);ground(-82.2,-18.4,-49.6,14,M2.loom);ground(-115.2,-18.4,-82.6,14,M2.meadow);ground(-115.2,14.4,-82.6,43.8,M2.wood);
-    pathMesh(-34.2,-2.8,-14,-.2);pathMesh(-34.2,-2.8,-31.6,29.5);pathMesh(-67.1,26.9,-31.6,29.5);pathMesh(-67.1,-4.3,-64.5,29.5);pathMesh(-100.1,-4.3,-64.5,-1.7);pathMesh(-100.1,-4.3,-97.5,30);
+    pathMesh(-16.4,-1.95,-1.4,-.05);pathMesh(-34.2,-2.8,-16.4,-.2);pathMesh(-34.2,-2.8,-31.6,14.4);
+    {const SL=std({map:tx.stone,color:0x9a948a,roughness:.9});const slab=(x0,z0,x1,z1)=>flat(flatShape(rectPts(x0,z0,x1,z1)),SL,.03);slab(-34.2,14.2,-31.6,29.5);slab(-49.6,26.9,-31.6,29.5);}
+    pathMesh(-67.1,26.9,-49.4,29.5);
+    // wooden bridge over the lotus pond to the door of the 千手观音 hall
+    {const g=grp(-32.8,0,-7.3);mesh(bx(1.5,.14,9.6,1),M.woodMid,0,.12,0,g);for(let i=0;i<13;i++)mesh(bx(1.56,.04,.12,1),M.woodDark,0,.2,-4.6+i*.77,g,false);
+      [-.74,.74].forEach(x_=>{for(let i=0;i<7;i++)mesh(cyl(.04,.04,.7,6),M.verm,x_,.5,-4.4+i*1.47,g);mesh(bx(.07,.07,9.4,1),M.verm,x_,.84,0,g,false);});BRG.push([-33.5,-12.4,-32.1,-2.2]);}pathMesh(-67.1,-4.3,-64.5,29.5);pathMesh(-100.1,-4.3,-64.5,-1.7);pathMesh(-100.1,-4.3,-97.5,41.5);
     // ----- helpers -----
     const P2_=(cx,cz,rx,rz)=>{const pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2,r=1+.06*Math.sin(3*a+cx);pts.push([cx+rx*r*Math.cos(a),cz+rz*r*Math.sin(a)]);}
       flat(flatShape(pts),M.pondBed,.004);flat(flatShape(pts),M.water,.03);P2.push([cx,cz,rx,rz]);
