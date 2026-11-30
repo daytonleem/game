@@ -384,7 +384,7 @@ const ORIG=new WeakMap(),OUT=new WeakMap(),ATTR=['placeholder','aria-label','tit
 function doText(n){const v=n.nodeValue;if(OUT.get(n)===v)return;ORIG.set(n,v);const t=tr(v);OUT.set(n,t);if(t!==v)n.nodeValue=t;}
 function doEl(el){for(const a of ATTR){const v=el.getAttribute&&el.getAttribute(a);if(!v)continue;const k='_o'+a;if(el[k+'t']===v)continue;el[k]=v;const t=tr(v);el[k+'t']=t;if(t!==v)el.setAttribute(a,t);}}
 const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1};
-function walk(root){if(root.nodeType===3){if(!SKIP[root.parentNode&&root.parentNode.nodeName])doText(root);return;}if(root.nodeType!==1||SKIP[root.nodeName]||root.classList&&root.classList.contains('notr'))return;
+function walk(root){if(root.nodeType===3){if(!SKIP[root.parentNode&&root.parentNode.nodeName])doText(root);return;}if(root.nodeType!==1||root.classList&&root.classList.contains('notr'))return;if(SKIP[root.nodeName]){if(root.nodeName==='TEXTAREA')doEl(root);return;}
   doEl(root);for(let c=root.firstChild;c;c=c.nextSibling)walk(c);}
 let MO=null;
 function on(){if(MO)return;walk(document.body);MO=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')walk(m.target);else if(m.type==='attributes')doEl(m.target);else m.addedNodes.forEach(walk);}});
