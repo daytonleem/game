@@ -1549,7 +1549,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   petals.geometry.setAttribute('position',new THREE.BufferAttribute(pp,3));for(let i=0;i<PN;i++){pp[i*3]=(R()-.5)*40;pp[i*3+1]=R()*10;pp[i*3+2]=(R()-.5)*40+9;}petals.frustumCulled=false;scene.add(petals);
 
   /* camera */
-  const cam=new THREE.OrthographicCamera(-1,1,1,-1,20,200),camT=V3(0,0,9),OFF=V3(1,1.08,1).normalize().multiplyScalar(90);let zoom=1;
+  const cam=new THREE.OrthographicCamera(-1,1,1,-1,20,200),camT=V3(0,0,9),OFF=V3(0,1.08,1.4142).normalize().multiplyScalar(90);let zoom=1;
   function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const a=w/h,vh=a<.8?25:a<1.3?21:19;cam.left=-vh*a/2;cam.right=vh*a/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();}
   const ro=new ResizeObserver(fit);ro.observe(stage);fit();
   const setZoom=z=>{zoom=clamp(z,.55,2.2);cam.zoom=zoom;cam.updateProjectionMatrix();};
@@ -1644,7 +1644,7 @@ skin:std({color:0xe2b48a,roughness:.65}),
   const prompt=$('#prompt'),enterBtn=$('#enterBtn');enterBtn.onclick=()=>{if(near)arrive(near.id);};
   function updPlayer(dt){
     let moved=false;
-    if(keys.size){const u=(keys.has('ArrowUp')||keys.has('w'))-(keys.has('ArrowDown')||keys.has('s')),r=(keys.has('ArrowRight')||keys.has('d'))-(keys.has('ArrowLeft')||keys.has('a'));const dx=(r-u)*.7071,dz=(-r-u)*.7071;P.path=[];P.pend=null;P.run=false;
+    if(keys.size){const u=(keys.has('ArrowUp')||keys.has('w'))-(keys.has('ArrowDown')||keys.has('s')),r=(keys.has('ArrowRight')||keys.has('d'))-(keys.has('ArrowLeft')||keys.has('a'));const dx=r,dz=-u;P.path=[];P.pend=null;P.run=false;
       if(dx||dz){const sp=3.8*dt,a0=Math.atan2(dz,dx);for(const da of[0,.5,-.5,1,-1]){const a=a0+da,nx=P.x+Math.cos(a)*sp,nz=P.z+Math.sin(a)*sp;if(!blocked(nx,nz)){P.x=nx;P.z=nz;P.face=a;moved=true;break;}}}}
     else if(P.path.length){
       let rem=0,px=P.x,pz=P.z;for(const q of P.path){rem+=Math.hypot(q[0]-px,q[1]-pz);px=q[0];pz=q[1];}
